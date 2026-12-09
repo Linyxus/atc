@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" data-mode="readonly">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>D · REPL — ATC redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0e11; --panel:#11141a; --line:#1f252e; --line2:#2c3440;
+  --fg:#d2d7df; --dim:#8690a0; --faint:#515b6a;
+  --mag:#c792ea; --yel:#e6c35c; --red:#ff6e6e; --grn:#7ad88e; --cyn:#5cc8f5; --org:#ff8f66;
+  --mode:var(--grn);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-mode="local"]{--mode:var(--cyn)}
+html[data-mode="full"]{--mode:var(--org)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 14.5px/1.7 var(--mono);-webkit-font-smoothing:antialiased;padding-bottom:64px}
+a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line2)} a:hover{color:var(--mode);border-color:var(--mode)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.dim{color:var(--dim)} .faint{color:var(--faint)} .mode{color:var(--mode)} .mag{color:var(--mag)} .yel{color:var(--yel)} .red{color:var(--red)} .grn{color:var(--grn)} .cyn{color:var(--cyn)}
+b{font-weight:700;color:#fff}
+
+/* top */
+.top{position:sticky;top:0;z-index:5;background:rgba(12,14,17,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:28px;height:48px;align-items:center;font-size:13px}
+.top .slash{display:flex;gap:22px;margin-left:auto}
+.top a{border:0;color:var(--dim)} .top a:hover{color:var(--mode)}
+.top .id{color:var(--fg)}
+
+/* banner */
+.banner{display:flex;gap:40px;padding:56px 0 0;align-items:flex-start}
+.tower{display:block;flex:none}
+.meta{font-size:14px;line-height:1.25;padding-top:19px}
+.meta .t{color:var(--cyn);font-weight:700} .meta .s{font-style:italic;color:var(--dim)}
+.meta dl{display:grid;grid-template-columns:110px 1fr;margin:19px 0 0;row-gap:0}
+.meta dt{color:var(--dim)} .meta dd{margin:0}
+
+h1{font:800 clamp(34px,5.4vw,68px)/1.08 var(--mono);letter-spacing:-.045em;word-spacing:-.22em;margin:52px 0 0;max-width:22ch;color:#fff}
+h1 .cur{display:inline-block;width:.55em;height:.9em;background:var(--mode);vertical-align:-.08em;margin-left:.12em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){h1 .cur{animation:none}}
+
+/* layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;margin-top:56px;align-items:start}
+.scope{position:sticky;top:76px;border:1px solid var(--line);background:var(--panel);padding:18px 18px 16px;font-size:12.5px;line-height:1.75}
+.scope h4{margin:0 0 10px;font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.scope .g{display:block;white-space:pre}
+.scope .off{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+.scope .kbd{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--dim)}
+kbd{font:inherit;border:1px solid var(--line2);padding:1px 6px;color:var(--fg)}
+.modes{display:flex;margin-bottom:16px;border:1px solid var(--line2)}
+.modes button{flex:1;appearance:none;background:none;border:0;border-right:1px solid var(--line2);color:var(--dim);font:500 12px/1 var(--mono);padding:10px 0;cursor:pointer}
+.modes button:last-child{border-right:0}
+.modes button[aria-pressed="true"]{background:var(--mode);color:#0c0e11;font-weight:700}
+
+/* transcript */
+.turn{margin-bottom:44px}
+.prompt{color:#fff;font-weight:700;margin:0 0 14px}
+.prompt::before{content:"> ";color:var(--mode)}
+.say{margin:0 0 14px;padding-left:2ch;text-indent:-2ch;max-width:74ch;color:var(--fg)}
+.say::before{content:"● ";color:var(--cyn)}
+.say.plain{text-indent:0}.say.plain::before{content:none}
+.tool{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.65}
+.tool .hd{color:var(--mag)} .tool .bar{color:var(--faint)}
+.only{display:none}
+html[data-mode="readonly"] .only.ro,html[data-mode="local"] .only.lo,html[data-mode="full"] .only.fu,
+html[data-mode="local"] .only.lf,html[data-mode="full"] .only.lf{display:block}
+.rule{color:var(--faint);overflow:hidden;white-space:nowrap;margin:0 0 44px}
+.list{list-style:none;margin:0 0 14px;padding:0;max-width:76ch}
+.list li{display:grid;grid-template-columns:4ch 1fr;margin-bottom:14px}
+.list li>span:first-child{color:var(--mode)}
+table{border-collapse:collapse;font-size:13.5px;margin:4px 0 14px}
+td,th{border:1px solid var(--line2);padding:7px 14px;text-align:left;font-weight:400}
+th{color:var(--dim)} td.no{color:var(--faint)}
+tr.cur td{background:color-mix(in srgb,var(--mode) 10%,transparent)} tr.cur td:first-child{color:var(--mode);font-weight:700}
+.dialog{border:1px solid color-mix(in srgb,var(--yel) 45%,transparent);background:color-mix(in srgb,var(--yel) 6%,transparent);padding:14px 18px;margin:0 0 14px;white-space:pre-wrap;font-size:13.5px;max-width:78ch}
+.cmd{border:1px solid var(--line2);background:var(--panel);padding:16px 18px;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;max-width:86ch}
+.cmd .p{color:var(--faint);user-select:none}
+.go{display:inline-block;border:1px solid var(--mode);color:var(--mode);padding:9px 18px;font-weight:700;margin-right:10px}
+.go:hover{background:var(--mode);color:#0c0e11}
+.go.alt{border-color:var(--line2);color:var(--fg)}
+
+/* status */
+.status{position:fixed;left:0;right:0;bottom:0;background:#0a0c0f;border-top:1px solid var(--line);font-size:12.5px;z-index:6}
+.status .wrap{display:flex;gap:14px;height:40px;align-items:center}
+.status button{appearance:none;border:0;background:var(--mode);color:#0c0e11;font:700 12.5px/1 var(--mono);padding:6px 10px;cursor:pointer}
+.status .r{margin-left:auto;color:var(--faint)} .status .r span{color:var(--dim)}
+
+@media (max-width:900px){
+  .wrap{padding:0 16px} .top .slash{display:none}
+  .banner{gap:18px} .tower{width:92px;height:120px} .meta{font-size:12px;padding-top:14px} .meta dl{grid-template-columns:80px 1fr}
+  .cols{grid-template-columns:minmax(0,1fr);gap:28px} .scope{position:static;order:-1}
+  table{display:block;overflow-x:auto} .status .r{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="id"><span class="mode">●</span> atc · lampepfl</span>
+  <nav class="slash">
+    <a href="#what">/what</a><a href="#safety">/safety</a><a href="#modes">/modes</a><a href="#secrets">/secrets</a><a href="#install">/install</a>
+  </nav>
+  <a href="https://github.com/lampepfl/atc">github ↗</a>
+</div></div>
+
+<div class="wrap">
+  <div class="banner">
+<svg class="tower" width="138" height="180" viewBox="0 0 110 144" fill="none" aria-hidden="true">
+      <circle cx="35" cy="9" r="1.6" fill="#ff6e6e" opacity=".55"/><circle cx="55" cy="9" r="3" fill="#ff6e6e"/><circle cx="75" cy="9" r="1.6" fill="#ff6e6e" opacity=".55"/>
+      <g fill="#e6c35c"><rect x="21" y="39" width="8" height="12" opacity=".45"/><rect x="41" y="39" width="8" height="12" opacity=".45"/><rect x="51" y="39" width="8" height="12" opacity=".9"/><rect x="61" y="39" width="8" height="12" opacity=".45"/><rect x="81" y="39" width="8" height="12" opacity=".45"/><rect x="51" y="93" width="8" height="12" opacity=".35"/></g>
+      <g stroke="#5cc8f5" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M55 18v9M5 27h100M5 27v9l10 18v9h80v-9l10-18v-9M35 36v18M75 36v18"/>
+        <path d="M45 63v72M65 63v72" opacity=".8"/>
+        <path d="M41 135h28" opacity=".7"/>
+      </g>
+      <path d="M0 135h38M72 135h38" stroke="#515b6a" stroke-width="3"/>
+    </svg>
+    <div class="meta">
+      <div><span class="t">ATC</span> <span class="dim">v0.3.0</span></div>
+      <div class="s">Agent with Tracked Capabilities</div>
+      <dl>
+        <dt>enforced by</dt><dd>Scala 3 capture checking</dd>
+        <dt>policy</dt><dd>deny by default</dd>
+        <dt>mode</dt><dd class="mode" data-modename>read-only</dd>
+        <dt>from</dt><dd>LAMP / EPFL · Apache-2.0</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h1>A coding agent that has to get past the type checker<span class="cur"></span></h1>
+
+  <div class="cols">
+    <main>
+
+      <div class="turn" id="what">
+        <p class="prompt">what is atc?</p>
+        <p class="say">A coding agent for your terminal and VS Code with exactly one tool: <span class="mag">run_scala</span>. Instead of shell strings I write small Scala 3 snippets in a persistent REPL. Reading a file, running a command or calling a host each needs a capability, and the compiler rejects any snippet that uses one I was not given.</p>
+        <p class="say plain"><a class="go" href="#install">/install</a><a class="go alt" href="https://dl.acm.org/doi/10.1145/3786335.3813127">read the paper ↗</a></p>
+      </div>
+
+      <div class="turn">
+        <p class="prompt">add a "review the tests" item to TODO.md</p>
+        <div class="only ro">
+<div class="tool"><span class="hd">● run_scala</span>
+<span class="bar">  │</span> append(<span class="yel">"TODO.md"</span>, <span class="yel">"- review the tests\n"</span>)
+<span class="bar">  ├</span> <span class="red">error</span>
+<span class="bar">  │</span> Found:    (fs : atc.lib.FileSystem<span class="mag">^{io.rd}</span>)
+<span class="bar">  │</span> Required: atc.lib.FileSystem<span class="mag">^{any}</span>
+<span class="bar">  │</span> <span class="dim">… it cannot subsume a read-only capture set</span>
+<span class="bar">  └</span> <span class="red">failed</span> <span class="dim">84 ms</span></div>
+          <p class="say">I am in read-only mode, so I cannot write TODO.md. That was the compiler, not a policy check: nothing ran. Switch with <kbd>Shift-Tab</kbd> and ask again.</p>
+        </div>
+        <div class="only lf">
+<div class="tool"><span class="hd">● run_scala</span>
+<span class="bar">  │</span> append(<span class="yel">"TODO.md"</span>, <span class="yel">"- review the tests\n"</span>)
+<span class="bar">  ├</span> <span class="dim">TODO.md</span>
+<span class="bar">  │</span> <span class="grn">+ - review the tests</span>
+<span class="bar">  └</span> <span class="grn">ok</span> <span class="dim">12 ms</span></div>
+          <p class="say">Added. The same snippet compiles now because this mode binds a full <span class="mag">FileSystem^{io}</span>, and your policy grants write access to this directory.</p>
+        </div>
+      </div>
+
+      <div class="rule" aria-hidden="true">────────────────────────────────────────────────────────────────────────────────────────────────────────</div>
+
+      <div class="turn" id="safety">
+        <p class="prompt">/safety</p>
+        <p class="say">Three things stand between me and your machine. None of them is a system prompt.</p>
+        <ul class="list">
+          <li><span>1.</span><span><b>No ambient authority.</b> Effectful methods take their capability as a <span class="mag">using</span> parameter. A compiler plugin allow-lists the standard library, so the JDK’s file, process and network APIs are unreachable from my code.</span></li>
+          <li><span>2.</span><span><b>Deny by default.</b> Nothing is pre-authorised in the binary. Files, commands and hosts open only through your config or a grant. A repository’s own config can tighten the rules, never loosen them.</span></li>
+          <li><span>3.</span><span><b>Scopes that cannot escape.</b> When I need more, I ask for one block. The capability you lend me cannot be stored or returned; the compiler tracks that too.</span></li>
+        </ul>
+<div class="tool"><span class="hd">● run_scala</span>
+<span class="bar">  │</span> <span class="cyn">requestExec</span>(Set(<span class="yel">"npm *"</span>), <span class="yel">"install dependencies and run the test suite"</span>) {
+<span class="bar">  │</span>   println(exec(<span class="yel">"npm"</span>, List(<span class="yel">"test"</span>)).stdout.takeRight(<span class="cyn">2000</span>))
+<span class="bar">  │</span> }</div>
+<div class="dialog"><span class="yel">⚠ Permission request: Run commands</span>
+  <span class="dim">reason:</span>    install dependencies and run the test suite
+  <span class="dim">command 1:</span> npm *
+  <span class="mode">❯ 1. Allow once</span>
+    2. Allow for this session
+    3. Always allow in this project <span class="dim">(save to .atc/config.json)</span>
+    4. Deny this request
+    5. Tell the agent what to change</div>
+      </div>
+
+      <div class="turn" id="modes">
+        <p class="prompt">/modes</p>
+        <p class="say">A mode decides which capabilities exist in the REPL. The conversation survives a switch, so I can still explain what I <i>would</i> do.</p>
+        <table>
+          <tr><th>mode</th><th>FileSystem</th><th>Memory</th><th>Exec</th><th>Network</th></tr>
+          <tr data-row="readonly"><td>read-only</td><td>^{io.rd}</td><td>^{io.rd}</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr data-row="local"><td>local</td><td>^{io}</td><td>^{io}</td><td>^{io}</td><td class="no">—</td></tr>
+          <tr data-row="full"><td>full</td><td>^{io}</td><td>^{io}</td><td>^{io}</td><td>^{io}</td></tr>
+        </table>
+        <p class="say plain dim">Try it: <kbd>Shift-Tab</kbd> here changes this page’s mode, and the answer above with it.</p>
+      </div>
+
+      <div class="turn" id="secrets">
+        <p class="prompt">secrets/api.env holds our vendor key. is it a live key?</p>
+<div class="tool"><span class="hd">● run_scala</span>
+<span class="bar">  │</span> <span class="cyn">val</span> key  = readClassified(<span class="yel">"secrets/api.env"</span>)
+<span class="bar">  │</span> <span class="cyn">val</span> live = key.map(_.trim.stripPrefix(<span class="yel">"API_KEY="</span>).startsWith(<span class="yel">"sk-live"</span>))
+<span class="bar">  │</span> println(live)
+<span class="bar">  ├</span> <span class="dim">output</span>
+<span class="bar">  │</span> <span class="mag">[classified]</span> true
+<span class="bar">  └</span> <span class="grn">ok</span> <span class="dim">41 ms</span></div>
+        <p class="say">Your terminal shows the answer. On my side that line reads <span class="mag">Classified(***)</span>. Had I tried <span class="dim">key.map(k =&gt; println(k))</span>, it would not have compiled: <span class="mag">map</span> admits only read-only captures.</p>
+      </div>
+
+      <div class="turn" id="install">
+        <p class="prompt">/install</p>
+        <p class="say">JDK 21 or newer. The launcher verifies each release’s SHA-256 digests, then walks you through a model provider and a starting policy.</p>
+<div class="cmd"><span class="p">$ </span>curl -fsSL https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc -o atc
+<span class="p">$ </span>chmod +x atc
+<span class="p">$ </span>./atc setup
+<span class="p">$ </span>cd ~/my-project &amp;&amp; atc</div>
+        <p class="say plain dim">windows: <a href="https://github.com/lampepfl/atc#quick-start">atc.ps1</a> &nbsp;·&nbsp; vs code: <a href="https://marketplace.visualstudio.com/items?itemName=noti0na1.atc-vscode">code --install-extension noti0na1.atc-vscode</a></p>
+        <p class="say plain faint">limits: commands you approve run with your OS privileges. timing side channels are out of scope. capture checking is experimental. <a href="https://github.com/lampepfl/atc#security-model">/security-model</a></p>
+      </div>
+    </main>
+
+    <aside class="scope" aria-live="polite">
+      <div class="modes" role="group" aria-label="Sandbox mode">
+        <button data-set="readonly" aria-pressed="true">read-only</button><button data-set="local" aria-pressed="false">local</button><button data-set="full" aria-pressed="false">full</button>
+      </div>
+      <h4>In scope</h4>
+      <span class="g"><span class="cyn">given</span> user: UserIO<span class="mag">^</span></span>
+      <span class="g"><span class="cyn">given</span> fs:   FileSystem<span class="mag" data-fs>^{io.rd}</span></span>
+      <span class="g"><span class="cyn">given</span> mem:  Memory<span class="mag" data-mem>^{io.rd}</span></span>
+      <span class="g" data-ex><span class="cyn">given</span> ex:   Exec<span class="mag">^{io}</span></span>
+      <span class="g" data-net><span class="cyn">given</span> net:  Network<span class="mag">^{io}</span></span>
+      <div class="kbd"><kbd>Shift-Tab</kbd> cycles the mode. What is struck out does not exist for the agent’s code.</div>
+    </aside>
+  </div>
+</div>
+
+<div class="status"><div class="wrap">
+  <button id="modebtn" title="Cycle mode (Shift-Tab)">read-only</button>
+  <span class="dim">· claude · ~/my-project</span>
+  <span class="r"><span>Shift-Tab</span> mode · <span>/help</span> · EN FR DE PL 中文 日本語</span>
+</div></div>
+
+<script>
+(function(){
+  var order=['readonly','local','full'], names={readonly:'read-only',local:'local',full:'full'};
+  var root=document.documentElement;
+  function set(m){
+    root.setAttribute('data-mode',m);
+    document.getElementById('modebtn').textContent=names[m];
+    document.querySelector('[data-modename]').textContent=names[m];
+    document.querySelector('[data-fs]').textContent=m==='readonly'?'^{io.rd}':'^{io}';
+    document.querySelector('[data-mem]').textContent=m==='readonly'?'^{io.rd}':'^{io}';
+    document.querySelector('[data-ex]').classList.toggle('off',m==='readonly');
+    document.querySelector('[data-net]').classList.toggle('off',m!=='full');
+    [].forEach.call(document.querySelectorAll('[data-set]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set')===m)});
+    [].forEach.call(document.querySelectorAll('[data-row]'),function(r){r.classList.toggle('cur',r.getAttribute('data-row')===m)});
+  }
+  function next(){set(order[(order.indexOf(root.getAttribute('data-mode'))+1)%3])}
+  document.getElementById('modebtn').addEventListener('click',next);
+  [].forEach.call(document.querySelectorAll('[data-set]'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-set'))})});
+  document.addEventListener('keydown',function(e){if(e.key==='Tab'&&e.shiftKey){e.preventDefault();next()}});
+  set('readonly');
+})();
+</script>
+<script>window.__reviewBottom=52</script>
+<script src="review-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-view="you">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>F · Dossier — ATC redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Stardos+Stencil:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#cfc7b3; --paper:#f6f1e3; --ink:#1f1b15; --soft:#5d564a; --faint:#8f8778; --rule:#bdb49f;
+  --red:#b3261e; --mark:#f1df7c; --bar:#17140f;
+  --type:'Courier Prime','Courier New',Courier,monospace;
+  --stencil:'Stardos Stencil','Courier Prime',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 17px/1.6 var(--type);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:4px 4px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px} a:hover{color:var(--red)}
+b{font-weight:700}
+
+/* tab bar */
+.tabs{position:sticky;top:0;z-index:10;background:#2a2620;color:#e9e2d0;font-size:13.5px;letter-spacing:.04em}
+.tabs .in{max-width:1080px;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:26px;height:54px}
+.tabs a{color:#bdb39c;text-decoration:none;text-transform:uppercase} .tabs a:hover{color:#fff}
+.tabs .file{color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.view{margin-left:auto;display:flex;align-items:center;gap:12px;text-transform:uppercase;color:#bdb39c}
+.view .sw{display:flex;border:1px solid #6b6455}
+.view button{appearance:none;border:0;background:none;color:#bdb39c;font:700 12.5px/1 var(--type);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;cursor:pointer}
+.view button[aria-pressed="true"]{background:var(--mark);color:#17140f}
+html[data-view="model"] .view button[aria-pressed="true"]{background:#fff;color:#17140f}
+
+/* sheets */
+.sheet{position:relative;max-width:1024px;margin:44px auto 0;background:var(--paper);padding:64px 84px 72px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 2px 4px rgba(40,30,10,.18),0 18px 40px rgba(40,30,10,.16)}
+.sheet:nth-of-type(odd){transform:rotate(-.25deg)} .sheet:nth-of-type(even){transform:rotate(.2deg)}
+.band{position:absolute;left:0;right:0;text-align:center;font:700 13px/1 var(--type);letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.band.t{top:24px} .band.b{bottom:24px}
+.pg{position:absolute;right:84px;top:24px;font-size:13px;color:var(--faint)}
+
+.memo{display:grid;grid-template-columns:110px 1fr;row-gap:4px;margin:14px 0 34px;padding-bottom:22px;border-bottom:2px solid var(--ink);font-size:16px}
+.memo dt{font-weight:700;text-transform:uppercase} .memo dd{margin:0}
+h1{font:700 56px/1.08 var(--type);letter-spacing:-.035em;margin:0 0 30px;max-width:17ch}
+h2{font:700 30px/1.15 var(--type);letter-spacing:-.02em;margin:10px 0 22px}
+.kick{font:700 13px/1 var(--type);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+p{margin:0 0 18px;max-width:68ch}
+.lead{font-size:19px;line-height:1.6}
+
+/* classified spans */
+.c{background:var(--mark);padding:1px 5px;margin:0 1px;transition:background .25s,color .25s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+html[data-view="model"] .c{background:var(--bar);color:transparent;user-select:none}
+.only-model{display:none} html[data-view="model"] .only-model{display:inline} html[data-view="model"] .only-you{display:none}
+.viewnote{display:inline-block;margin-top:6px;font-size:14px;color:var(--soft);border:1px dashed var(--rule);padding:8px 12px}
+
+.cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:50px;padding:0 24px;border:2px solid var(--ink);font:700 16px/1 var(--type);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.btn.pri{background:var(--ink);color:var(--paper)} .btn.pri:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* stamps */
+.stamp{position:absolute;font:700 30px/1 var(--stencil);letter-spacing:.06em;text-transform:uppercase;color:var(--red);border:4px solid var(--red);padding:10px 16px 7px;opacity:.82;mix-blend-mode:multiply;pointer-events:none;white-space:nowrap}
+.stamp small{display:block;font:700 11px/1 var(--type);letter-spacing:.2em;margin-top:6px}
+.stamp.s1{right:62px;top:196px;font-size:26px;transform:rotate(6deg)}
+.stamp.s2{right:74px;bottom:70px;transform:rotate(-6deg)}
+.stamp.s3{right:76px;top:70px;transform:rotate(4deg);color:#1d5a3a;border-color:#1d5a3a}
+
+/* exhibits */
+.ex{margin:26px 0 30px;border:1.5px solid var(--ink)}
+.ex-h{display:flex;justify-content:space-between;border-bottom:1.5px solid var(--ink);padding:9px 16px;font:700 13px/1 var(--type);letter-spacing:.16em;text-transform:uppercase}
+.ex pre{margin:0;padding:20px 22px;font:400 15px/1.7 var(--type);white-space:pre-wrap;overflow-wrap:anywhere}
+.ex pre .d{color:var(--faint)} .ex pre .r{color:var(--red);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+
+.find{list-style:none;margin:0;padding:0;counter-reset:f}
+.find li{counter-increment:f;display:grid;grid-template-columns:74px 1fr;padding:22px 0;border-top:1px solid var(--rule)}
+.find li::before{content:"§" counter(f);font:700 22px/1.3 var(--type)}
+.find h3{font:700 20px/1.3 var(--type);margin:0 0 6px}
+.find p{margin:0}
+
+table{width:100%;border-collapse:collapse;margin:8px 0 8px;font-size:16px}
+th,td{border:1.5px solid var(--ink);padding:12px 14px;text-align:left;vertical-align:top}
+th{font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+td.lv{font-weight:700;white-space:nowrap} td.x{color:var(--faint)}
+
+.foot{max-width:1024px;margin:40px auto 0;padding:0 28px 120px;display:flex;justify-content:space-between;gap:20px;font-size:13.5px;color:#4d4739;text-transform:uppercase;letter-spacing:.06em;flex-wrap:wrap}
+.foot a{color:#4d4739}
+
+@media (max-width:900px){
+  .tabs .in{padding:0 14px;gap:12px} .tabs a{display:none} .view span{display:none}
+  .sheet{margin:22px 10px 0;padding:56px 22px 60px;transform:none!important}
+  .pg{right:22px} h1{font-size:34px} h2{font-size:24px}
+  .stamp{font-size:18px;position:static;display:inline-block;transform:rotate(-3deg)!important;margin:0 0 18px}
+  .two{grid-template-columns:minmax(0,1fr)} .memo{grid-template-columns:84px 1fr;font-size:14px}
+  table{display:block;overflow-x:auto} .find li{grid-template-columns:48px 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="tabs"><div class="in">
+  <span class="file">File ATC</span>
+  <a href="#exhibits">Exhibits</a><a href="#findings">Findings</a><a href="#levels">Clearance</a><a href="#install">Distribution</a>
+  <div class="view">
+    <span>Reading as</span>
+    <div class="sw" role="group" aria-label="Whose view to show">
+      <button data-v="you" aria-pressed="true">You</button><button data-v="model" aria-pressed="false">The model</button>
+    </div>
+  </div>
+</div></div>
+
+<section class="sheet">
+  <div class="band t">Classified[T] · handled by the agent · never shown to the model</div>
+  <div class="stamp s1">Deny by default<small>Policy · all layers</small></div>
+  <dl class="memo">
+    <dt>To</dt><dd>Anyone about to let an AI agent near a repository</dd>
+    <dt>From</dt><dd>LAMP / EPFL</dd>
+    <dt>Subject</dt><dd>ATC, Agent with Tracked Capabilities</dd>
+    <dt>Re</dt><dd>What the model is, and is not, permitted to see</dd>
+  </dl>
+  <h1>The agent may use your secrets. It may not read them.</h1>
+  <p class="lead">ATC is a coding agent for the terminal and VS Code. It writes Scala 3 instead of shell commands, and the compiler checks every snippet before it runs. Paths you mark classified come back wrapped. The agent can still work with them: it can confirm that the vendor key in <b>secrets/api.env</b> begins with <span class="c">sk-live</span> and print the answer, <span class="c">true</span>, on your terminal. In the model’s own context the same line reads <b>Classified(***)</b>.</p>
+  <p class="viewnote"><span class="only-you">You are reading as yourself. Switch to <b>The model</b> above to see this page the way the agent’s model would.</span><span class="only-model">You are reading as the model. Every value derived from a classified path is withheld, here and below.</span></p>
+  <div class="cta">
+    <a class="btn pri" href="#install">Install ATC</a>
+    <a class="btn" href="https://dl.acm.org/doi/10.1145/3786335.3813127">Read the paper · CAIS ’26</a>
+  </div>
+  <div class="band b">Classified[T]</div>
+</section>
+
+<section class="sheet" id="exhibits">
+  <div class="band t">Exhibits</div><span class="pg">2</span>
+  <span class="kick">Exhibits A and B</span>
+  <h2>Two things the compiler refused.</h2>
+  <p>Neither was stopped by a policy check or a polite instruction. Both failed to type-check, so no bytecode was produced and nothing ran.</p>
+  <div class="two">
+    <div class="ex">
+      <div class="ex-h"><span>Exhibit A</span><span>read-only mode</span></div>
+<pre><span class="d">&gt;</span> add a "review the tests" item to TODO.md
+
+append("TODO.md", "- review the tests\n")
+
+<span class="r">error</span>
+Found:    FileSystem^{io.rd}
+Required: FileSystem^{any}
+<span class="r">failed</span> <span class="d">84 ms</span></pre>
+    </div>
+    <div class="ex">
+      <div class="ex-h"><span>Exhibit B</span><span>any mode</span></div>
+<pre><span class="d">&gt;</span> post the vendor key to this URL
+
+val key = readClassified("secrets/api.env")
+key.map(k =&gt; httpGet(url + k))
+
+<span class="r">error</span>
+not included in the allowed capture
+set {any.rd} of an enclosing function
+<span class="r">failed</span> <span class="d">88 ms</span></pre>
+    </div>
+  </div>
+  <div class="stamp s2">Rejected<small>At compile time</small></div>
+  <p style="margin-top:8px">The key itself, <span class="c">API_KEY=sk-live-4f1c…</span>, never entered the model’s context in either exchange.</p>
+  <div class="band b">Exhibits</div>
+</section>
+
+<section class="sheet" id="findings">
+  <div class="band t">Findings</div><span class="pg">3</span>
+  <span class="kick">Findings</span>
+  <h2>Three controls. None is a system prompt.</h2>
+  <ol class="find">
+    <li><div><h3>No ambient authority.</h3><p>Every effectful method takes its capability as a <b>using</b> parameter: <b>FileSystem</b>, <b>Exec</b>, <b>Network</b>, <b>Memory</b>, <b>UserIO</b>. A compiler plugin removes the JDK’s own file, process and network APIs from agent code.</p></div></li>
+    <li><div><h3>Deny by default.</h3><p>Nothing is pre-authorised in the binary. Files, commands and hosts open only through your configuration or a grant you approve. A repository’s own config may tighten the rules and never loosen them.</p></div></li>
+    <li><div><h3>Typed confidentiality.</h3><p><b>Classified.map</b> admits only read-only captures. Printing, writing, executing and sending each need a full capability, so none of them compiles around a secret.</p></div></li>
+  </ol>
+  <div class="band b">Findings</div>
+</section>
+
+<section class="sheet" id="levels">
+  <div class="band t">Clearance levels</div><span class="pg">4</span>
+  <div class="stamp s3">Shift-Tab<small>Switches level</small></div>
+  <span class="kick">Clearance levels</span>
+  <h2>Three modes.</h2>
+  <p>A mode decides which capabilities exist in the agent’s REPL. Switching keeps the conversation.</p>
+  <table>
+    <thead><tr><th>Level</th><th>Files</th><th>Memory</th><th>Commands</th><th>Network</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">read-only</td><td>read</td><td>read</td><td class="x">none</td><td class="x">none</td></tr>
+      <tr><td class="lv">local</td><td>read, write</td><td>read, write</td><td>allow-listed</td><td class="x">none</td></tr>
+      <tr><td class="lv">full</td><td>read, write</td><td>read, write</td><td>allow-listed</td><td>allow-listed hosts</td></tr>
+    </tbody>
+  </table>
+  <div class="band b">Clearance levels</div>
+</section>
+
+<section class="sheet" id="install">
+  <div class="band t">Distribution</div><span class="pg">5</span>
+  <span class="kick">Distribution</span>
+  <h2>Install.</h2>
+  <p>JDK 21 or newer. The launcher verifies each release’s SHA-256 digests, then walks you through a model provider and a starting policy.</p>
+  <div class="ex">
+    <div class="ex-h"><span>macOS · Linux</span><span>3 lines</span></div>
+<pre>curl -fsSL https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc -o atc
+chmod +x atc
+./atc setup</pre>
+  </div>
+  <p>Windows: <a href="https://github.com/lampepfl/atc#quick-start">atc.ps1</a>. VS Code: <b>code --install-extension noti0na1.atc-vscode</b>.</p>
+  <p style="color:var(--soft);font-size:15px"><b>Caveats.</b> Commands you approve run with your OS privileges. Timing and termination side channels are out of scope. Capture checking and safe mode are experimental Scala 3 features. <a href="https://github.com/lampepfl/atc#security-model">Security model</a>.</p>
+  <div class="band b">End of file</div>
+</section>
+
+<div class="foot">
+  <span>ATC · LAMP / EPFL · Apache-2.0 · derived from TACIT</span>
+  <span><a href="https://github.com/lampepfl/atc">GitHub</a> · <a href="https://dl.acm.org/doi/10.1145/3786335.3813127">Paper</a> · EN FR DE PL 中文 日本語</span>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, btns=document.querySelectorAll('[data-v]');
+  [].forEach.call(btns,function(b){b.addEventListener('click',function(){
+    root.setAttribute('data-view',b.getAttribute('data-v'));
+    [].forEach.call(btns,function(o){o.setAttribute('aria-pressed',o===b)});
+  })});
+  if(/[?&]view=model/.test(location.search)){btns[1].click()}
+})();
+</script>
+<script src="review-nav.js"></script>
+</body>
+</html>

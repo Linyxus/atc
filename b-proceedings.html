@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>B · Proceedings — ATC redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfaf5; --ink:#1b1a17; --soft:#55524a; --faint:#8a867a; --rule:#d8d4c7; --hair:#e8e4d8;
+  --red:#9b1c1c; --blue:#1d4477; --green:#2c6a3f; --wash:#f3f0e6;
+  --serif:'STIX Two Text','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.62 var(--serif);-webkit-font-smoothing:antialiased;font-feature-settings:'onum' 1}
+a{color:var(--red);text-decoration:none} a:hover{text-decoration:underline;text-underline-offset:3px}
+code{font:400 .82em var(--mono);font-feature-settings:normal}
+.sc{font-variant-caps:all-small-caps;letter-spacing:.08em}
+
+.page{max-width:1040px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:60px}
+.page>*{grid-column:1}
+.full{grid-column:1 / -1}
+
+/* running head */
+.runhead{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 12px;border-bottom:1px solid var(--ink);font-size:15px}
+.runhead nav{display:flex;gap:22px}
+.runhead a{color:var(--ink)} .runhead a.cur{color:var(--red)}
+
+/* title block */
+.title{text-align:center;padding:92px 0 44px}
+.title .venue{font-size:15px;color:var(--soft)}
+h1{font:600 62px/1.06 var(--serif);letter-spacing:-.018em;margin:20px auto 20px;text-wrap:balance}
+.title .sub{font:italic 400 25px/1.35 var(--serif);color:var(--soft);margin:0 auto;max-width:36ch;text-wrap:balance;text-align:center;hyphens:manual}
+.title .aff{margin-top:34px;font-size:16px}
+.links{display:flex;justify-content:center;gap:10px;margin-top:30px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;height:42px;padding:0 20px;border:1px solid var(--ink);color:var(--ink);font-size:16px}
+.links a:hover{background:var(--ink);color:var(--paper);text-decoration:none}
+.links a.pri{background:var(--ink);color:var(--paper)} .links a.pri:hover{background:var(--red);border-color:var(--red)}
+
+/* abstract */
+.abstract{max-width:680px;margin:0 auto 20px;padding:26px 0 30px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.abstract p{margin:0;font-size:17px;line-height:1.62;text-align:justify;hyphens:auto}
+.abstract b{font-weight:700}
+
+/* body */
+h2{font:600 28px/1.2 var(--serif);margin:72px 0 16px;display:flex;gap:16px;align-items:baseline}
+h2 .n{color:var(--red);font-weight:400;min-width:22px}
+p{margin:0 0 16px;text-align:justify;hyphens:auto}
+p+p{text-indent:1.5em}
+sup{font-size:.66em;line-height:0;color:var(--red);font-weight:600;padding-left:1px}
+.side{grid-column:2;align-self:start;height:0;overflow:visible;font-size:14.5px;line-height:1.5;color:var(--soft);margin-top:6px;text-align:left}
+.side sup{padding-right:3px}
+
+
+figure{margin:26px 0 30px} figure.wide{grid-column:1 / -1;max-width:860px}
+figcaption{font-size:15px;line-height:1.45;color:var(--soft);margin-top:12px}
+figcaption b{color:var(--ink);font-weight:700}
+pre.lst{margin:0;padding:18px 20px 18px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font:400 13.5px/1.7 var(--mono);overflow:auto;counter-reset:ln;background:transparent}
+pre.lst span.l{display:block;counter-increment:ln;padding-left:46px;position:relative;white-space:pre}
+pre.lst span.l::before{content:counter(ln);position:absolute;left:0;width:28px;text-align:right;color:var(--faint);font-size:11.5px}
+.k{color:var(--blue)} .t{color:var(--green)} .s{color:var(--red)} .c{color:var(--faint);font-style:italic} .e{color:var(--red);font-weight:500}
+.hl{background:var(--wash)}
+
+/* derivation */
+.rule{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:26px 0 24px;text-align:center;font:400 15px/1.5 var(--mono)}
+.rule .prem{display:flex;justify-content:center;gap:44px;flex-wrap:wrap}
+.rule .bar{display:flex;align-items:center;gap:12px;max-width:560px;margin:10px auto}
+.rule .bar::before{content:"";flex:1;border-top:1px solid var(--ink)}
+.rule .bar span{font:italic 400 15px var(--serif);color:var(--red)}
+.rule .concl s{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:1.5px}
+
+/* booktabs table */
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4}
+table thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px 12px 9px 0;text-align:left;font-weight:600}
+table td{padding:11px 12px 11px 0;vertical-align:top;border-bottom:1px solid var(--hair)}
+table tr:last-child td{border-bottom:2px solid var(--ink)}
+table td code{font-size:13px}
+table td.no{color:var(--faint)}
+td.m{font-style:italic;white-space:nowrap}
+
+.refs{margin:72px 0 0;padding-top:22px;border-top:1px solid var(--ink);font-size:15px;line-height:1.5;color:var(--soft)}
+.refs ol{margin:10px 0 0;padding-left:26px}
+.refs li{margin-bottom:6px}
+footer{padding:40px 0 100px;font-size:14px;color:var(--faint);display:flex;justify-content:space-between}
+
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr);padding:0 20px}
+  .side{grid-column:1;height:auto;margin:0 0 18px;padding:12px 14px;background:var(--wash)}
+  h1{font-size:38px} .title{padding:56px 0 32px} .title .sub{font-size:20px}
+  .runhead nav{display:none} p,.abstract p{text-align:left}
+  .rule{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="runhead full">
+    <span><b>ATC</b> &nbsp;·&nbsp; <span class="sc">Agent with Tracked Capabilities</span></span>
+    <nav>
+      <a href="#s1">§1 Problem</a><a href="#s2">§2 Capabilities</a><a href="#s3">§3 Confidentiality</a><a href="#s4">§4 Modes</a><a href="#s5">§5 Install</a>
+    </nav>
+  </header>
+
+  <div class="title full">
+    <div class="venue sc">LAMP · EPFL &nbsp;—&nbsp; ACM CAIS ’26</div>
+    <h1>Agent with Tracked Capabilities</h1>
+    <p class="sub">A coding agent whose safety rules are types, checked by the Scala&nbsp;3 compiler before any of its code runs.</p>
+    <div class="links">
+      <a class="pri" href="#s5">Install ATC</a>
+      <a href="https://dl.acm.org/doi/10.1145/3786335.3813127">Read the paper</a>
+      <a href="https://github.com/lampepfl/atc">Source on GitHub</a>
+      <a href="https://marketplace.visualstudio.com/items?itemName=noti0na1.atc-vscode">VS Code extension</a>
+    </div>
+  </div>
+
+  <div class="abstract full">
+    <p><b>Abstract.</b> ATC is an interactive coding agent for the terminal and VS&nbsp;Code. Instead of issuing shell strings, the agent writes small Scala&nbsp;3 snippets in a persistent REPL, against a capability-typed API for files, processes, HTTP requests and persistent memory. Every snippet is type-checked before it runs. Capture checking restricts which capabilities code may use or retain; a compiler plugin removes the JDK’s ambient APIs; and the host enforces a layered, deny-by-default permission policy at run time. Secrets are values of type <code>Classified[T]</code> that the agent can compute on but never observe.</p>
+  </div>
+
+  <h2 id="s1"><span class="n">1</span> Instructions are not guarantees</h2>
+  <p>Most agents are made safe by asking. A system prompt says which files not to touch, and the model usually complies. A prompt injection hidden in a README, or an ordinary mistake, is enough for it not to.<sup>1</sup></p>
+  <aside class="side pull"><sup>1</sup>The threat model in one line: <em>you are trusted; the model is not.</em> ATC defends against a mistaken, confused or prompt-injected model exceeding what you granted. It does not defend the machine against you.</aside>
+  <p>ATC moves the rules out of the prompt. What the agent may do is decided by which capabilities are in scope when its code is compiled, and by a permission policy the host checks on every operation. Neither can be argued with.</p>
+
+  <h2 id="s2"><span class="n">2</span> Capabilities, not ambient authority</h2>
+  <p>In ordinary Scala any expression can open a file or spawn a process. In ATC every effectful method of the agent-facing library demands its capability as a <code>using</code> parameter, and nothing else is reachable.</p>
+  <figure class="wide">
+<pre class="lst"><span class="l"><span class="k">def</span> read(path: <span class="t">String</span>)(<span class="k">using</span> <span class="t">FileSystem</span>): <span class="t">String</span></span><span class="l"><span class="k">def</span> write(path: <span class="t">String</span>, content: <span class="t">String</span>)(<span class="k">using</span> <span class="t">FileSystem^</span>): <span class="t">Unit</span></span><span class="l"><span class="k">def</span> exec(command: <span class="t">String</span>, args: <span class="t">Seq</span>[<span class="t">String</span>])(<span class="k">using</span> <span class="t">Exec^</span>, <span class="t">FileSystem^</span>): <span class="t">ProcessResult</span></span><span class="l"><span class="k">def</span> httpGet(url: <span class="t">String</span>)(<span class="k">using</span> <span class="t">Network^</span>): <span class="t">String</span></span><span class="l"><span class="k">def</span> println(x: <span class="t">Any</span>)(<span class="k">using</span> <span class="t">UserIO^</span>): <span class="t">Unit</span></span></pre>
+    <figcaption><b>Listing 1.</b> Five of the library’s signatures. A bare <code>FileSystem</code> is the read-only view; <code>FileSystem^</code> is the full one.</figcaption>
+  </figure>
+  <p>A mode is a choice of which capabilities the REPL binds. In read-only mode the file system is exposed only through its read-only view, so a write is not denied at run time. It fails to type-check.<sup>2</sup></p>
+  <aside class="side"><sup>2</sup>Capture checking and safe mode are experimental Scala&nbsp;3 features. They, the JVM and the host are part of the trusted computing base.</aside>
+  <figure>
+    <div class="rule">
+      <div class="prem"><span>fs : FileSystem^{io.rd}</span><span>append : … (using FileSystem^)</span></div>
+      <div class="bar"><span>rejected, 84&nbsp;ms</span></div>
+      <div class="concl"><s>append("TODO.md", "- review the tests\n")</s></div>
+    </div>
+    <figcaption><b>Figure 1.</b> The agent is asked to edit a file while in read-only mode. The compiler reports <code>Found: FileSystem^{io.rd}</code>, <code>Required: FileSystem^{any}</code>, and the snippet never produces bytecode. Shown informally.</figcaption>
+  </figure>
+  <p>When the agent needs more than the policy grants, it wraps one operation in a <code>request*</code> block and you are asked. The capability lent to the block cannot be stored, returned or captured by a closure that outlives it; the compiler tracks that too.</p>
+
+  <h2 id="s3"><span class="n">3</span> Confidentiality as a type</h2>
+  <p>Capabilities restrict effects. Secrets need a second, orthogonal boundary. A path marked classified is read as a <code>Classified[String]</code>, whose <code>map</code> accepts only functions with read-only captures.<sup>3</sup> Every way out (printing, writing, executing, sending) needs a full capability, so none of them compiles inside it.</p>
+  <aside class="side"><sup>3</sup>Tracking is termination-insensitive. Pure code can still vary its running time with a secret; timing and resource side channels are out of scope.</aside>
+  <figure class="wide">
+<pre class="lst"><span class="l"><span class="k">val</span> key  = readClassified(<span class="s">"secrets/api.env"</span>)</span><span class="l"><span class="k">val</span> live = key.map(_.trim.stripPrefix(<span class="s">"API_KEY="</span>).startsWith(<span class="s">"sk-live"</span>))</span><span class="l"><span class="c">// the model observes:  val live: Classified[Boolean]^{} = Classified(***)</span></span><span class="l">println(live)                      <span class="c">// your terminal shows:  [classified] true</span></span><span class="l hl">key.map(k =&gt; println(k))           <span class="e">// error: not in the allowed capture set {any.rd}</span></span></pre>
+    <figcaption><b>Listing 2.</b> The agent answers a question about a key it is never able to read.</figcaption>
+  </figure>
+
+  <h2 id="s4"><span class="n">4</span> Three modes</h2>
+  <p>Machine effects derive from one root, <code>io</code>; conversation effects from another, <code>user</code>, which is always available so the agent can report and ask even when it can change nothing.</p>
+  <figure>
+    <table>
+      <thead><tr><th>Mode</th><th>FileSystem</th><th>Memory</th><th>Exec</th><th>Network</th></tr></thead>
+      <tbody>
+        <tr><td class="m">read-only</td><td><code>^{io.rd}</code></td><td><code>^{io.rd}</code></td><td class="no">—</td><td class="no">—</td></tr>
+        <tr><td class="m">local</td><td><code>^{io}</code></td><td><code>^{io}</code></td><td><code>^{io}</code></td><td class="no">—</td></tr>
+        <tr><td class="m">full</td><td><code>^{io}</code></td><td><code>^{io}</code></td><td><code>^{io}</code></td><td><code>^{io}</code></td></tr>
+      </tbody>
+    </table>
+    <figcaption><b>Table 1.</b> Capabilities in scope per mode. Switching mode restarts the REPL and keeps the conversation.</figcaption>
+  </figure>
+
+  <h2 id="s5"><span class="n">5</span> Install</h2>
+  <p>ATC needs JDK&nbsp;21 or newer. The launcher downloads the latest release, verifies the JARs’ SHA-256 digests, and walks you through choosing a model provider and a starting policy for your project.</p>
+  <figure class="wide">
+<pre class="lst"><span class="l">curl -fsSL https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc -o atc</span><span class="l">chmod +x atc</span><span class="l">./atc setup</span><span class="l"><span class="c"># then, in a new terminal</span></span><span class="l">cd ~/my-project &amp;&amp; atc</span></pre>
+    <figcaption><b>Listing 3.</b> macOS and Linux. For Windows, use <code>atc.ps1</code>; for VS&nbsp;Code, <code>code --install-extension noti0na1.atc-vscode</code>.</figcaption>
+  </figure>
+
+  <div class="refs">
+    <span class="sc">References</span>
+    <ol>
+      <li>The ATC paper. <em>ACM CAIS ’26.</em> <a href="https://dl.acm.org/doi/10.1145/3786335.3813127">doi:10.1145/3786335.3813127</a></li>
+      <li>TACIT, the project ATC derives from. <a href="https://github.com/lampepfl/tacit">github.com/lampepfl/tacit</a></li>
+      <li>Scala 3 reference, <em>Capture Checking</em>. <a href="https://nightly.scala-lang.org/docs/reference/experimental/capture-checking/">nightly.scala-lang.org</a></li>
+      <li>ATC security model: assumptions and limits. <a href="https://github.com/lampepfl/atc#security-model">github.com/lampepfl/atc</a></li>
+    </ol>
+  </div>
+
+  <footer><span>LAMP · EPFL · Apache-2.0</span><span>EN · FR · DE · PL · 中文 · 日本語</span></footer>
+</div>
+<script src="review-nav.js"></script>
+</body>
+</html>

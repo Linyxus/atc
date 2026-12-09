@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ATC website redesign · eight directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f8f6;--card:#fff;--ink:#161616;--soft:#565650;--faint:#8c8c84;--line:#e1e1db;--line2:#c9c9c1;
+  --sans:'Schibsted Grotesk','Helvetica Neue',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink)} a:hover{color:#000}
+code{font:400 .86em var(--mono);background:#eeeee9;padding:1px 5px;border-radius:4px}
+.page{max-width:1280px;margin:0 auto;padding:0 36px 120px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+
+.mast{position:sticky;top:0;z-index:20;background:rgba(248,248,246,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -36px;padding:0 36px}
+.mast .in{display:flex;align-items:center;gap:20px;height:56px;font-size:14px}
+.mast .t{font:500 12.5px/1 var(--mono);color:var(--soft);white-space:nowrap}
+.mast nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.mast nav a{text-decoration:none;padding:7px 10px;border-radius:7px;color:var(--soft);white-space:nowrap}
+.mast nav a:hover{background:#ecece7;color:var(--ink)}
+.mast nav a b{font:500 12px var(--mono);color:var(--faint);margin-right:5px}
+
+h1{font:700 clamp(40px,5.6vw,76px)/1 var(--sans);letter-spacing:-.04em;margin:84px 0 24px;max-width:15ch;text-wrap:balance}
+.lede{font-size:21px;line-height:1.5;color:var(--soft);max-width:62ch;margin:0;text-wrap:pretty}
+.lede b{color:var(--ink);font-weight:600}
+.how{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;font-size:14px;color:var(--soft)}
+.how span{border:1px solid var(--line2);border-radius:999px;padding:6px 13px;background:var(--card)}
+kbd{font:500 12px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#fff}
+
+section{margin-top:104px}
+.sh{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:end;margin-bottom:36px}
+h2{font:700 38px/1.06 var(--sans);letter-spacing:-.03em;margin:0;text-wrap:balance}
+.sh p{margin:0;color:var(--soft);max-width:58ch}
+
+/* diagnosis */
+.diag{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px;align-items:start}
+.diag figure{margin:0}
+.diag img{display:block;width:100%;border:1px solid var(--line2);border-radius:10px}
+.diag figcaption{font-size:13.5px;color:var(--faint);margin-top:10px}
+.diag ol{margin:0;padding:0;list-style:none;counter-reset:d}
+.diag li{counter-increment:d;display:grid;grid-template-columns:34px 1fr;padding:13px 0;border-top:1px solid var(--line);font-size:15.5px;color:var(--soft)}
+.diag li::before{content:counter(d);font:500 12px/2.1 var(--mono);color:var(--faint)}
+.diag li b{color:var(--ink);font-weight:600}
+.keep{margin-top:18px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:15px;color:var(--soft)}
+.keep b{color:var(--ink)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{display:block;position:relative;border-bottom:1px solid var(--line);background:#ddd;aspect-ratio:1440/900;overflow:hidden}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.thumb img.alt{position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.thumb:hover img.alt{opacity:1}
+.thumb .tag{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.78);color:#fff;font:500 11.5px/1 var(--mono);padding:6px 9px;border-radius:6px}
+.body{padding:24px 26px 24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.name{display:flex;align-items:baseline;gap:12px}
+.name .l{font:500 13px/1 var(--mono);color:#fff;background:var(--ink);border-radius:6px;padding:6px 8px}
+.name h3{font:700 27px/1 var(--sans);letter-spacing:-.025em;margin:0}
+.name .tl{color:var(--faint);font-size:15px;margin-left:auto;text-align:right}
+.idea{margin:0;font-size:16.5px}
+.hl{margin:0;font:600 19px/1.25 var(--sans);letter-spacing:-.01em;padding-left:14px;border-left:2px solid var(--ink)}
+.hl small{display:block;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;font-size:14.5px;line-height:1.5;color:var(--soft)}
+.pc b{display:block;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:7px}
+.meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);font:400 12.5px/1.3 var(--mono);color:var(--soft)}
+.sw{display:flex} .sw i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.14);margin-right:-5px;display:block}
+.open{margin-left:auto;font:600 14.5px/1 var(--sans);text-decoration:none;background:var(--ink);color:#fff;padding:11px 16px;border-radius:9px}
+.open:hover{background:#000;color:#fff}
+
+/* compare */
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.4;min-width:980px}
+th{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:15px 16px;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+td:first-child span{font:500 12px var(--mono);color:var(--faint);margin-right:8px}
+.g{color:#1c6b3c} .y{color:#8a5a00} .r{color:#a3271f}
+
+/* mix */
+.mix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.box h3{font:700 20px/1.2 var(--sans);letter-spacing:-.015em;margin:0 0 6px}
+.box>p{margin:0 0 14px;color:var(--soft);font-size:15px}
+.box ul{list-style:none;margin:0;padding:0}
+.box li{display:grid;grid-template-columns:30px 1fr;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.box li>b{font:500 12px/1.9 var(--mono);color:var(--faint)}
+.box li em{font-style:normal;color:var(--soft)}
+
+/* pick */
+.pick{background:var(--ink);color:#f3f3ee;border-radius:16px;padding:44px 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}
+.pick .kicker{color:#9c9c93}
+.pick h2{color:#fff}
+.pick p{margin:0 0 14px;color:#c9c9c0}
+.pick p b{color:#fff;font-weight:600}
+.pick a{color:#fff}
+.pick ol{margin:0;padding:0;list-style:none}
+.pick li{padding:14px 0;border-top:1px solid #3a3a36;display:grid;grid-template-columns:92px 1fr;font-size:15.5px;color:#c9c9c0}
+.pick li b{font:500 12px/1.9 var(--mono);color:#9c9c93;text-transform:uppercase;letter-spacing:.06em}
+.pick li strong{color:#fff;font-weight:600}
+
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;font-size:15px;color:var(--soft)}
+.notes div{border-top:2px solid var(--ink);padding-top:14px}
+.notes b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+
+@media (max-width:900px){
+  .page{padding:0 16px 80px} .mast{margin:0 -16px;padding:0 16px} .mast .t{display:none}
+  .sh,.diag,.grid,.mix,.pick,.notes{grid-template-columns:minmax(0,1fr);gap:22px}
+  .pick{padding:28px 22px} h1{margin-top:48px} section{margin-top:72px} .pc{grid-template-columns:minmax(0,1fr)}
+  .name .tl{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="mast"><div class="in">
+    <span class="t">atc · website redesign · design review</span>
+    <nav>
+      <a href="#brief">Brief</a>
+      <a href="#a"><b>A</b>Tower</a><a href="#b"><b>B</b>Proceedings</a><a href="#c"><b>C</b>Helvetia</a><a href="#d"><b>D</b>REPL</a>
+      <a href="#e"><b>E</b>Schematic</a><a href="#f"><b>F</b>Dossier</a><a href="#g"><b>G</b>Beacon</a><a href="#h"><b>H</b>Manifesto</a>
+      <a href="#compare">Compare</a><a href="#mix">Mix</a><a href="#pick">My pick</a>
+    </nav>
+  </div></header>
+
+  <h1>Eight ways to redesign the ATC site.</h1>
+  <p class="lede">Each direction is a <b>real page you can open and scroll</b>, not a mood board. They share the same content and facts and differ in everything visual: typeface, colour, layout, and the one device each uses to explain why ATC is safe. Pick one, or pick parts.</p>
+  <div class="how">
+    <span>Open any direction, then <kbd>[</kbd> <kbd>]</kbd> steps through all eight</span>
+    <span>D, F and G have something to click</span>
+    <span>Checked at 1440 px and at phone width</span>
+  </div>
+
+  <section id="brief">
+    <div class="sh">
+      <div><p class="kicker">00 · Where we start</p><h2>The current site is correct. It is not yet designed.</h2></div>
+      <p>The content is good: real code, real compiler output, honest limits. What is missing is a point of view. These are the six things I would change whichever direction you choose.</p>
+    </div>
+    <div class="diag">
+      <figure>
+        <img src="shots/current.png" alt="The current ATC site hero">
+        <figcaption>Today, on the <code>website</code> branch.</figcaption>
+      </figure>
+      <div>
+        <ol>
+          <li><span><b>The type is the web's default.</b> Inter with Lato is what a template ships with. Nothing in it says ATC.</span></li>
+          <li><span><b>Every section uses one recipe.</b> Numbered kicker, two-line heading, paragraph on the right, a grid of cards. Five times in a row, so nothing stands out.</span></li>
+          <li><span><b>The best idea is one card of four.</b> “A write in read-only mode does not compile” is the proof of the whole project, and it has the same weight as “API keys are stored owner-only”.</span></li>
+          <li><span><b>Borrowed chrome.</b> macOS traffic lights around every demo are decoration from someone else's product.</span></li>
+          <li><span><b>Everything is mid-tone.</b> Petrol text on pale petrol panels leaves no strong dark, no clear light, and so no hierarchy.</span></li>
+          <li><span><b>Facts have drifted from <code>main</code>.</b> The site says JDK 17+ and a “lexical validator”; main needs JDK 21 and uses a compiler-plugin allow-list. All eight pages use main's facts.</span></li>
+        </ol>
+        <div class="keep"><b>Kept in every direction:</b> the real transcripts, the tower, a visible statement of limits, one primary action (Install) with the paper second, and room for six languages.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="directions">
+    <div class="sh">
+      <div><p class="kicker">01 · The directions</p><h2>Eight answers to the same brief.</h2></div>
+      <p>Ordered by letter, not preference. Each has an honest reason to exist and an honest cost. My own pick is at the end so it does not colour the first look.</p>
+    </div>
+
+    <div class="grid">
+
+      <article class="card" id="a">
+        <a class="thumb" href="a-tower.html"><img src="shots/a-top.png" alt="Direction A, Tower"></a>
+        <div class="body">
+          <div class="name"><span class="l">A</span><h3>Tower</h3><span class="tl">The control room</span></div>
+          <p class="idea">A dark instrument panel. Capabilities sit on a radar scope whose range rings are the three modes, and the agent's snippets appear as flight strips, each with a clearance: rejected, holding, cleared.</p>
+          <p class="hl"><small>Headline</small>Nothing runs without clearance.</p>
+          <div class="pc">
+            <div><b>Why</b>The project is called ATC, the logo is a tower, and setup already lights one. Here the pun does real work: mode is range, permission is clearance.</div>
+            <div><b>Trade-off</b>Dark only as drawn. Every aviation word must map to a real concept or it turns into costume. The cockpit typeface has no Chinese or Japanese glyphs.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#090f15"></i><i style="background:#dce7ed"></i><i style="background:#63e6a4"></i><i style="background:#ffb84d"></i><i style="background:#ff6157"></i></span><span>B612 · B612 Mono</span><a class="open" href="a-tower.html">Open A →</a></div>
+        </div>
+      </article>
+
+      <article class="card" id="b">
+        <a class="thumb" href="b-proceedings.html"><img src="shots/b-top.png" alt="Direction B, Proceedings"></a>
+        <div class="body">
+          <div class="name"><span class="l">B</span><h3>Proceedings</h3><span class="tl">The paper, as a site</span></div>
+          <p class="idea">One serif column with an abstract, numbered sections, listings, a typeset derivation and a ruled table. The limits live in sidenotes, right beside the claims they qualify.</p>
+          <p class="hl"><small>Headline</small>Agent with Tracked Capabilities</p>
+          <div class="pc">
+            <div><b>Why</b>The readers who will test ATC hardest read papers. This is the most credible voice for them, and sidenotes are the most honest place for caveats.</div>
+            <div><b>Trade-off</b>Reads as research to study, not a tool to install tonight. Terminal and VS Code screenshots sit awkwardly in it. The quietest of the eight.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#fbfaf5"></i><i style="background:#1b1a17"></i><i style="background:#9b1c1c"></i><i style="background:#1d4477"></i></span><span>STIX Two Text · IBM Plex Mono</span><a class="open" href="b-proceedings.html">Open B →</a></div>
+        </div>
+      </article>
+
+      <article class="card" id="c">
+        <a class="thumb" href="c-helvetia.html"><img src="shots/c-top.png" alt="Direction C, Helvetia"></a>
+        <div class="body">
+          <div class="name"><span class="l">C</span><h3>Helvetia</h3><span class="tl">Swiss poster</span></div>
+          <p class="idea">One grotesque at very large sizes on a twelve-column grid. Black, white and a single red. The modes become a matrix of filled, half-filled and empty squares; the beacon becomes a red dot.</p>
+          <p class="hl"><small>Headline</small>Checked before it runs.</p>
+          <div class="pc">
+            <div><b>Why</b>Timeless, legible, and apt for a lab in Lausanne. The identity is three things anyone can reproduce. The cheapest direction to build and to keep tidy.</div>
+            <div><b>Trade-off</b>Austere, with no warmth. The headline is sized for short English words, so German and Polish need their own line breaks and careful setting.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#fbfbf8"></i><i style="background:#0b0b0b"></i><i style="background:#e3241b"></i></span><span>Archivo · DM Mono</span><a class="open" href="c-helvetia.html">Open C →</a></div>
+        </div>
+      </article>
+
+      <article class="card" id="d">
+        <a class="thumb" href="d-repl.html"><img src="shots/d-top.png" alt="Direction D, REPL"></a>
+        <div class="body">
+          <div class="name"><span class="l">D</span><h3>REPL</h3><span class="tl">The site is a session</span></div>
+          <p class="idea">A monospace transcript in which the visitor's questions are the prompts. <kbd>Shift-Tab</kbd> really switches mode: the scope panel changes, and the rejected write turns into a successful one.</p>
+          <p class="hl"><small>Headline</small>A coding agent that has to get past the type checker</p>
+          <div class="pc">
+            <div><b>Why</b>It shows instead of tells. The visitor hits the compile error and then fixes it by changing mode, which is the product in ten seconds.</div>
+            <div><b>Trade-off</b>All-monospace is tiring to read at length and gives little hierarchy. Terminal-styled pages are common among CLI tools. Capturing a key needs the button fallback it has.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#0c0e11"></i><i style="background:#d2d7df"></i><i style="background:#7ad88e"></i><i style="background:#5cc8f5"></i><i style="background:#ff8f66"></i></span><span>JetBrains Mono</span><a class="open" href="d-repl.html">Open D →</a></div>
+        </div>
+      </article>
+
+      <article class="card" id="e">
+        <a class="thumb" href="e-schematic.html"><img src="shots/e-top.png" alt="Direction E, Schematic"></a>
+        <div class="body">
+          <div class="name"><span class="l">E</span><h3>Schematic</h3><span class="tl">One drawing explains it</span></div>
+          <p class="idea">An engineering sheet. The capability graph is the hero, with dimension lines for the modes and red-line notes. Sections are enlarged details; the footer is a title block.</p>
+          <p class="hl"><small>Headline</small>The whole safety model fits on one sheet.</p>
+          <div class="pc">
+            <div><b>Why</b>ATC's model really is small enough to draw: two roots, five capabilities, three modes. Leading with it answers “how does it work” before any scrolling.</div>
+            <div><b>Trade-off</b>Diagrams carry text, so each of the six languages needs its own labels. Dry by temperament: it explains more than it persuades.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#f1f4f7"></i><i style="background:#12273b"></i><i style="background:#4f657a"></i><i style="background:#d4431c"></i></span><span>Barlow Condensed · Barlow · Azeret Mono</span><a class="open" href="e-schematic.html">Open E →</a></div>
+        </div>
+      </article>
+
+      <article class="card" id="f">
+        <a class="thumb" href="f-dossier.html"><img src="shots/f-top.png" alt="Direction F, Dossier, read as you"><img class="alt" src="shots/f-model.png" alt="Direction F, Dossier, read as the model"><span class="tag">hover: read as the model</span></a>
+        <div class="body">
+          <div class="name"><span class="l">F</span><h3>Dossier</h3><span class="tl">Read it as the model</span></div>
+          <p class="idea">A typed memo with classification banners and stamps. A switch shows the page as you or as the model, blacking out every value that came from a classified path.</p>
+          <p class="hl"><small>Headline</small>The agent may use your secrets. It may not read them.</p>
+          <div class="pc">
+            <div><b>Why</b><code>Classified[T]</code> is the feature no other agent has, and this lets a visitor feel it with one click. The most memorable of the eight.</div>
+            <div><b>Trade-off</b>It tells a third of the story loudly and the rest quietly. Spy-file styling can read as a gimmick beside an ACM paper. Typewriter text is slow to read.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#cfc7b3"></i><i style="background:#f6f1e3"></i><i style="background:#1f1b15"></i><i style="background:#b3261e"></i><i style="background:#f1df7c"></i></span><span>Courier Prime · Stardos Stencil</span><a class="open" href="f-dossier.html">Open F →</a></div>
+        </div>
+      </article>
+
+      <article class="card" id="g">
+        <a class="thumb" href="g-beacon.html"><img src="shots/g-top.png" alt="Direction G, Beacon"></a>
+        <div class="body">
+          <div class="name"><span class="l">G</span><h3>Beacon</h3><span class="tl">Today's brand, done properly</span></div>
+          <p class="idea">Keeps the petrol and beacon red of the logo and the VS Code icon. A familiar product page whose centrepiece follows one request through three checkpoints: model, compiler, host.</p>
+          <p class="hl"><small>Headline</small>The coding agent your compiler can say no to.</p>
+          <div class="pc">
+            <div><b>Why</b>Lowest risk. Logo, extension icon, badges and the real screenshots all keep working. The checkpoint panel is the clearest account of the mechanism in the set.</div>
+            <div><b>Trade-off</b>The most familiar structure. It will look like a well-made developer-tool site, which is a compliment and a ceiling.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#062a35"></i><i style="background:#0f5666"></i><i style="background:#44b0c2"></i><i style="background:#d1443c"></i><i style="background:#f5f8f8"></i></span><span>Bricolage Grotesque · Hanken Grotesk · Geist Mono</span><a class="open" href="g-beacon.html">Open G →</a></div>
+        </div>
+      </article>
+
+      <article class="card" id="h">
+        <a class="thumb" href="h-manifesto.html"><img src="shots/h-top.png" alt="Direction H, Manifesto"></a>
+        <div class="body">
+          <div class="name"><span class="l">H</span><h3>Manifesto</h3><span class="tl">An argument, set in type</span></div>
+          <p class="idea">A large editorial serif on cream with one vermilion. A pull quote from the security model, then three numbered claims, each set beside the code that proves it.</p>
+          <p class="hl"><small>Headline</small>Don’t ask the model to behave. Make misbehaving a type error.</p>
+          <div class="pc">
+            <div><b>Why</b>What sets ATC apart is an argument: guarantees instead of instructions. Editorial layout gives an argument room, and reads as confident without shouting.</div>
+            <div><b>Trade-off</b>An opinionated voice; some will find it more essay than product. The display serif has no Chinese or Japanese counterpart, so those pages need another headline face.</div>
+          </div>
+          <div class="meta"><span class="sw"><i style="background:#f3eee2"></i><i style="background:#1a1611"></i><i style="background:#e2472b"></i></span><span>Instrument Serif · Instrument Sans · Spline Sans Mono</span><a class="open" href="h-manifesto.html">Open H →</a></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="sh">
+      <div><p class="kicker">02 · Side by side</p><h2>What each one costs and suits.</h2></div>
+      <p>The practical columns matter as much as taste: the site ships in six languages, has light and dark themes today, and is plain static HTML that someone has to maintain.</p>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Direction</th><th>Feels like</th><th>Leads with</th><th>Theme as drawn</th><th>Six languages</th><th>Other theme</th><th>Build effort</th></tr></thead>
+        <tbody>
+          <tr><td><span>A</span>Tower</td><td>Instrument panel</td><td>A metaphor</td><td>Dark</td><td class="y">Fine; CJK falls back to system sans</td><td class="y">A second design (day tower)</td><td class="y">Medium: radar and strips</td></tr>
+          <tr><td><span>B</span>Proceedings</td><td>Research paper</td><td>Text</td><td>Light</td><td class="g">Very good; serif CJK faces exist</td><td class="g">Easy</td><td class="g">Low</td></tr>
+          <tr><td><span>C</span>Helvetia</td><td>Poster</td><td>Typography</td><td>Light</td><td class="y">Per-language line breaks</td><td class="g">Easy: invert</td><td class="g">Low</td></tr>
+          <tr><td><span>D</span>REPL</td><td>Terminal session</td><td>Interaction</td><td>Dark</td><td class="g">Good</td><td class="g">Easy</td><td class="g">Low to medium</td></tr>
+          <tr><td><span>E</span>Schematic</td><td>Technical drawing</td><td>A diagram</td><td>Light</td><td class="r">Diagram labels in six languages</td><td class="y">Possible: blueprint</td><td class="r">Medium to high</td></tr>
+          <tr><td><span>F</span>Dossier</td><td>Case file</td><td>Interaction</td><td>Paper</td><td class="g">Good</td><td class="r">Awkward: paper has no dark</td><td class="y">Medium</td></tr>
+          <tr><td><span>G</span>Beacon</td><td>Product page</td><td>The mechanism</td><td>Dark hero, light body</td><td class="g">Good</td><td class="g">Both, as today</td><td class="y">Medium</td></tr>
+          <tr><td><span>H</span>Manifesto</td><td>Essay</td><td>An argument</td><td>Light</td><td class="y">zh and ja need another display face</td><td class="g">Easy</td><td class="g">Low</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mix">
+    <div class="sh">
+      <div><p class="kicker">03 · Mix and match</p><h2>The parts come apart.</h2></div>
+      <p>A direction is a typeface, a palette and a layout. The headline and the explaining device are separate decisions, and most of them travel.</p>
+    </div>
+    <div class="mix">
+      <div class="box">
+        <h3>Eight headlines</h3>
+        <p>Any of these can sit on any direction.</p>
+        <ul>
+          <li><b>A</b><span>Nothing runs without clearance. <em>Needs the tower theme.</em></span></li>
+          <li><b>B</b><span>A coding agent whose safety rules are types. <em>Plain and exact.</em></span></li>
+          <li><b>C</b><span>Checked before it runs. <em>Shortest; translates well.</em></span></li>
+          <li><b>D</b><span>A coding agent that has to get past the type checker. <em>Describes the mechanism.</em></span></li>
+          <li><b>E</b><span>The whole safety model fits on one sheet. <em>Needs the diagram.</em></span></li>
+          <li><b>F</b><span>The agent may use your secrets. It may not read them. <em>Confidentiality only.</em></span></li>
+          <li><b>G</b><span>The coding agent your compiler can say no to. <em>Friendliest.</em></span></li>
+          <li><b>H</b><span>Don’t ask the model to behave. Make misbehaving a type error. <em>Strongest claim.</em></span></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Eight explaining devices</h3>
+        <p>The one thing on each page that does the teaching.</p>
+        <ul>
+          <li><b>A</b><span>Radar scope: modes as range rings. <em>Also the flight-strip board.</em></span></li>
+          <li><b>B</b><span>Sidenotes that carry the limits. <em>Portable to B, E, H.</em></span></li>
+          <li><b>C</b><span>Modes matrix of squares. <em>Portable anywhere.</em></span></li>
+          <li><b>D</b><span>A working mode switch. <em>Portable to any modes section.</em></span></li>
+          <li><b>E</b><span>The capability drawing. <em>Portable as a single figure.</em></span></li>
+          <li><b>F</b><span>Reading as you or as the model. <em>Portable as one demo block.</em></span></li>
+          <li><b>G</b><span>One request through three checkpoints. <em>Portable anywhere.</em></span></li>
+          <li><b>H</b><span>Claim beside its evidence. <em>A layout, so it travels least.</em></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="pick">
+    <div class="pick">
+      <div>
+        <p class="kicker">04 · If you want my view</p>
+        <h2>H as the base, with G's checkpoint panel in it.</h2>
+      </div>
+      <div>
+        <p>ATC's edge over other agents is not a feature list. It is one argument: <b>rules the model cannot ignore, because they are types.</b> Manifesto is built to make an argument, it looks the least like any other agent's site, and being type-led it is cheap to build and keep in step with <code>main</code>.</p>
+        <p>What H lacks is a moment where the visitor sees the mechanism move. G's three-checkpoint panel is exactly that and drops into H's “Eighty-four milliseconds” section. The tower stays as the small mark; vermilion is already close to the beacon red.</p>
+        <ol>
+          <li><b>Runner-up</b><span><strong>G · Beacon</strong> if continuity with the logo, the extension icon and the README matters more than standing apart.</span></li>
+          <li><b>Wildcard</b><span><strong>A · Tower</strong> if you want the name to carry the site. It is the one people would remember, and the most work to keep honest.</span></li>
+          <li><b>Before H ships</b><span>Test the headline in Chinese and Japanese with a serif such as Noto Serif. If it does not hold, <strong>C · Helvetia</strong> is the type-led fallback.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="notes">
+      <div><b>What these pages are</b>High-fidelity studies of the home page: hero, guarantees, the rejected write, modes, install, limits. They are not the full site. The Interfaces demos, config example and translations come after a direction is chosen.</div>
+      <div><b>Where the facts come from</b>The README and docs on <code>main</code>, plus the real TUI and VS Code screenshots in G. Version 0.3.0 is what <code>build.mill</code> on main says. Nothing is invented.</div>
+      <div><b>What to tell me next</b>A letter, or a mix such as “H with G's panel and C's matrix”. I will then build the complete site in that direction, with all six languages, both themes and mobile.</div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

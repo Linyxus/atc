@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A · Tower — ATC redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090f15; --panel:#0e1720; --panel2:#121e29; --line:#1e2d3a; --line2:#2d4354;
+  --fg:#dce7ed; --dim:#8499a9; --faint:#586d7d;
+  --green:#63e6a4; --amber:#ffb84d; --red:#ff6157; --cyan:#74d4ea;
+  --sans:'B612','Avenir Next','Segoe UI',sans-serif;
+  --mono:'B612 Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--cyan);text-decoration:none} a:hover{color:#fff}
+code,.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.label{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* ATIS bar + nav */
+.atis{border-bottom:1px solid var(--line);font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.atis .wrap{display:flex;gap:28px;height:34px;align-items:center}
+.atis b{color:var(--green);font-weight:400}
+.atis .sp{margin-left:auto}
+nav.top{border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:36px;height:68px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--fg);font:700 18px/1 var(--sans);letter-spacing:.08em}
+.brand small{font:400 11px/1 var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+nav.top ul{display:flex;gap:28px;list-style:none;margin:0 0 0 auto;padding:0}
+nav.top ul a{color:var(--dim);font:400 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+nav.top ul a:hover{color:var(--fg)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border:1px solid var(--line2);color:var(--fg);font:700 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.btn:hover{border-color:var(--fg);color:#fff}
+.btn.go{background:var(--green);border-color:var(--green);color:#06140d}
+.btn.go:hover{background:#8af0bd;color:#06140d}
+.btn.sm{height:36px;padding:0 14px;font-size:11px}
+
+/* hero */
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
+h1{font:700 62px/1.04 var(--sans);letter-spacing:-.025em;margin:22px 0 26px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--green)}
+.lede{font-size:18px;line-height:1.65;color:#b6c6d1;max-width:56ch;margin:0 0 34px}
+.lede code{color:var(--fg);font-size:.92em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:48px;border:1px solid var(--line)}
+.facts div{padding:14px 16px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts dt{font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:9px}
+.facts dd{margin:0;font:400 13px/1.3 var(--mono);color:var(--fg)}
+
+/* scope */
+.scope{position:relative;width:100%;max-width:540px;aspect-ratio:1;margin-left:auto}
+.scope svg{position:absolute;inset:0;width:100%;height:100%}
+.sweep{position:absolute;inset:3.8%;border-radius:50%;background:conic-gradient(from 0deg,rgba(99,230,164,0) 0deg,rgba(99,230,164,0) 285deg,rgba(99,230,164,.05) 320deg,rgba(99,230,164,.3) 360deg);animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+.ring{fill:none;stroke:var(--line2);stroke-width:1}
+.ringlbl{font:400 9.5px var(--mono);letter-spacing:.16em;fill:var(--dim);paint-order:stroke;stroke:var(--bg);stroke-width:8px}
+.blip{fill:var(--green)} .blip.a{fill:var(--amber)} .blip.r{fill:var(--red)}
+.bl{font:700 12px var(--mono);fill:var(--fg);paint-order:stroke;stroke:var(--bg);stroke-width:5px} .bs{font:400 9.5px var(--mono);fill:var(--dim);letter-spacing:.04em;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.scope-note{display:flex;justify-content:space-between;gap:20px;max-width:540px;margin:14px 0 0 auto;font:400 11px/1.5 var(--mono);color:var(--dim)}
+.scope-note b{color:var(--cyan);font-weight:400}
+
+/* sections */
+section{padding:88px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:44px}
+h2{font:700 38px/1.1 var(--sans);letter-spacing:-.02em;margin:16px 0 0;text-wrap:balance}
+.sec-head p{margin:0;color:#aebecb;max-width:56ch}
+
+/* flight strips */
+.board{border:1px solid var(--line);background:var(--panel)}
+.board-h{display:grid;grid-template-columns:132px minmax(0,1.5fr) minmax(0,1fr) 230px;border-bottom:1px solid var(--line)}
+.board-h span{padding:11px 16px;font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border-right:1px solid var(--line)}
+.board-h span:last-child{border-right:0}
+.strip{display:grid;grid-template-columns:132px minmax(0,1.5fr) minmax(0,1fr) 230px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.strip:last-child{border-bottom:0}
+.strip>div{padding:18px 16px;border-right:1px solid var(--line);min-width:0}
+.strip>div:last-child{border-right:0}
+.cs{font:700 14px/1.2 var(--mono)} .cs small{display:block;margin-top:7px;font:400 10px/1 var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.route{font:400 13px/1.55 var(--mono);color:#cfe0ea;white-space:pre-wrap;overflow-wrap:anywhere}
+.route i{font-style:normal;color:var(--cyan)} .route u{text-decoration:none;color:var(--amber)}
+.req{font:400 12px/1.55 var(--mono);color:var(--dim)} .req b{color:var(--fg);font-weight:400}
+.clr{font:700 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.clr small{font:400 11px/1.45 var(--mono);letter-spacing:0;text-transform:none;color:var(--dim)}
+.clr.rej{color:var(--red);background:rgba(255,97,87,.07)}
+.clr.hold{color:var(--amber);background:rgba(255,184,77,.07)}
+.clr.ok{color:var(--green);background:rgba(99,230,164,.06)}
+
+/* controllers */
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.ctl article{padding:30px 28px 34px;border-right:1px solid var(--line)}
+.ctl article:last-child{border-right:0}
+.ctl .freq{display:flex;justify-content:space-between;font:400 11px/1 var(--mono);letter-spacing:.12em;color:var(--faint);text-transform:uppercase;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.ctl .freq b{color:var(--green);font-weight:400}
+.ctl h3{font:700 21px/1.2 var(--sans);margin:0 0 12px}
+.ctl p{margin:0;color:#aebecb;font-size:15px}
+.ctl p code{color:var(--fg);font-size:.9em}
+
+/* modes */
+table.modes{width:100%;border-collapse:collapse;border:1px solid var(--line);font:400 13px/1.4 var(--mono)}
+.modes th{font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:left;padding:13px 16px;border-bottom:1px solid var(--line)}
+.modes td{padding:18px 16px;border-bottom:1px solid var(--line);color:var(--dim);vertical-align:top}
+.modes tr:last-child td{border-bottom:0}
+.modes td:first-child{font-weight:700;color:var(--fg);width:150px}
+.modes td.on{color:var(--green)} .modes td.off{color:var(--faint)}
+.modes td.use{font-family:var(--sans);font-size:14px;color:#aebecb;width:34%}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;background:currentColor}
+
+/* preflight */
+.pre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:18px 0;border-bottom:1px solid var(--line);color:#aebecb;font-size:15px}
+.steps li b{font:400 12px/1.9 var(--mono);color:var(--green)}
+.steps li strong{color:var(--fg);font-weight:700}
+.term{border:1px solid var(--line2);background:#060b10}
+.term-h{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--line);font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.term pre{margin:0;padding:22px 20px;font:400 13.5px/1.85 var(--mono);color:var(--fg);overflow:auto}
+.term pre s{text-decoration:none;color:var(--faint)} .term pre i{font-style:normal;color:var(--green)}
+.limits{margin-top:28px;font:400 12px/1.7 var(--mono);color:var(--dim);border:1px dashed var(--line2);padding:16px 18px}
+.limits b{color:var(--amber);font-weight:400;letter-spacing:.1em;text-transform:uppercase;font-size:10px;display:block;margin-bottom:6px}
+
+footer{padding:36px 0 90px;font:400 11px/1.8 var(--mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:var(--dim)}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px} h1{font-size:40px} h2{font-size:28px}
+  .hero .wrap,.sec-head,.pre{grid-template-columns:minmax(0,1fr);gap:32px}
+  nav.top ul{display:none} .atis span:nth-child(n+3):not(.sp){display:none}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))} .facts div:nth-child(2){border-right:0} .facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .board-h{display:none} .strip{grid-template-columns:minmax(0,1fr)} .strip>div{border-right:0;border-bottom:1px solid var(--line)}
+  .ctl{grid-template-columns:minmax(0,1fr)} .ctl article{border-right:0;border-bottom:1px solid var(--line)}
+  table.modes{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="atis"><div class="wrap">
+  <span><b>●</b> Tower active</span>
+  <span>Scala 3 capture checking</span>
+  <span>JDK 21+</span>
+  <span>Apache-2.0</span>
+  <span class="sp">LAMP / EPFL</span>
+</div></div>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#">
+    <svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="#dce7ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 9v3"/><path d="M13.8 13.2h12.4l-2 6H15.8l-2-6Z"/><path d="M17.2 19.2 15.4 33h9.2l-1.8-13.8"/><path d="M11 33h18"/>
+      <path d="M9.8 9.6a12 12 0 0 0 0 12" opacity=".5"/><path d="M30.2 9.6a12 12 0 0 1 0 12" opacity=".5"/>
+      <circle cx="20" cy="6.5" r="2.2" fill="#ff6157" stroke="none"/>
+    </svg>
+    ATC <small>Agent with Tracked Capabilities</small>
+  </a>
+  <ul>
+    <li><a href="#strips">Clearances</a></li>
+    <li><a href="#controllers">Controllers</a></li>
+    <li><a href="#airspace">Modes</a></li>
+    <li><a href="#preflight">Install</a></li>
+  </ul>
+  <a class="btn sm" href="https://github.com/lampepfl/atc">GitHub</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="label">A coding agent for the terminal and VS Code</span>
+    <h1>Nothing runs without <em>clearance</em>.</h1>
+    <p class="lede">ATC’s agent doesn’t issue shell commands. It files Scala 3 snippets, and every file write, subprocess and HTTP request in them needs a capability the compiler can see. No capability in scope, no takeoff: the snippet is rejected before it runs.</p>
+    <div class="cta">
+      <a class="btn go" href="#preflight">Install ATC</a>
+      <a class="btn" href="https://dl.acm.org/doi/10.1145/3786335.3813127">Read the paper · CAIS ’26</a>
+    </div>
+    <dl class="facts">
+      <div><dt>Enforcement</dt><dd>Capture checking</dd></div>
+      <div><dt>Policy</dt><dd>Deny by default</dd></div>
+      <div><dt>Secrets</dt><dd>Classified[T]</dd></div>
+      <div><dt>Interfaces</dt><dd>TUI · VS Code</dd></div>
+    </dl>
+  </div>
+
+  <div>
+    <div class="scope" role="img" aria-label="Radar scope: capabilities placed on three range rings. Read-only mode reaches read-only file system and memory; local mode adds full file system, memory and exec; full mode adds network.">
+      <div class="sweep"></div>
+      <svg viewBox="0 0 520 520">
+        <circle class="ring" cx="260" cy="260" r="240"/><circle class="ring" cx="260" cy="260" r="160"/><circle class="ring" cx="260" cy="260" r="80"/>
+        <path d="M260 14v492M14 260h492" stroke="#1e2d3a" stroke-width="1"/>
+        <g stroke="#2d4354" stroke-width="1">
+          <path d="M260 20v10M260 490v10M20 260h10M490 260h10M90.3 90.3l7 7M422.7 422.7l7 7M429.7 90.3l-7 7M97.3 422.7l-7 7"/>
+        </g>
+        <text class="ringlbl" x="260" y="184" text-anchor="middle">READ-ONLY</text>
+        <text class="ringlbl" x="260" y="104" text-anchor="middle">LOCAL</text>
+        <text class="ringlbl" x="260" y="24" text-anchor="middle">FULL</text>
+        <!-- root -->
+        <circle cx="260" cy="260" r="5" fill="#dce7ed"/><circle cx="260" cy="260" r="11" fill="none" stroke="#dce7ed" stroke-opacity=".4"/>
+        <text class="bl" x="276" y="256">io</text><text class="bs" x="276" y="270">IOCap · root</text>
+        <!-- read-only ring -->
+        <circle class="blip" cx="194" cy="214" r="4.5"/><text class="bl" x="140" y="205">fs.rd</text><text class="bs" x="120" y="218" >read files</text>
+        <circle class="blip" cx="329" cy="220" r="4.5"/><text class="bl" x="340" y="212">mem.rd</text><text class="bs" x="340" y="226">recall</text>
+        <!-- local ring -->
+        <circle class="blip a" cx="110" cy="305" r="4.5"/><text class="bl" x="62" y="330">fs^</text><text class="bs" x="42" y="343">write · delete</text>
+        <circle class="blip a" cx="414" cy="302" r="4.5"/><text class="bl" x="424" y="326">mem^</text><text class="bs" x="406" y="339">remember</text>
+        <circle class="blip a" cx="205" cy="410" r="4.5"/><text class="bl" x="218" y="408">ex</text><text class="bs" x="218" y="421">run commands</text>
+        <!-- full ring -->
+        <circle class="blip r" cx="444" cy="414" r="4.5"/><text class="bl" x="392" y="446">net</text><text class="bs" x="392" y="459">HTTP requests</text>
+      </svg>
+    </div>
+    <div class="scope-note">
+      <span>Each mode is a range ring: what lies outside it is not in scope, so code using it does not compile.</span>
+      <span><b>user: UserIO^</b><br>separate root, always on</span>
+    </div>
+  </div>
+</div></header>
+
+<section id="strips"><div class="wrap">
+  <div class="sec-head">
+    <div><span class="label">01 · Flight progress</span><h2>Every snippet files a plan. Most are cleared. These are the ones that matter.</h2></div>
+    <p>The agent’s only tool is <code>run_scala</code>. Each call is type-checked against the capabilities the current mode puts in scope, then checked again by the host against your permission policy.</p>
+  </div>
+  <div class="board">
+    <div class="board-h"><span>Call</span><span>Snippet</span><span>Needs · has</span><span>Clearance</span></div>
+    <div class="strip">
+      <div class="cs">run_scala<small>read-only mode</small></div>
+      <div class="route">append(<u>"TODO.md"</u>, <u>"- review the tests\n"</u>)</div>
+      <div class="req">needs <b>FileSystem^</b><br>has <b>FileSystem^{io.rd}</b></div>
+      <div class="clr rej">Rejected<small>Compile error in 84 ms. Nothing ran.</small></div>
+    </div>
+    <div class="strip">
+      <div class="cs">run_scala<small>local mode</small></div>
+      <div class="route"><i>requestExec</i>(Set(<u>"npm *"</u>), <u>"install deps and run tests"</u>) {
+  exec(<u>"npm"</u>, List(<u>"test"</u>))
+}</div>
+      <div class="req">needs <b>Exec^</b> for <b>npm *</b><br>policy grants <b>git status</b> only</div>
+      <div class="clr hold">Holding<small>Waiting for you: allow once, this session, always, deny, or redirect.</small></div>
+    </div>
+    <div class="strip">
+      <div class="cs">run_scala<small>any mode</small></div>
+      <div class="route"><i>readClassified</i>(<u>"secrets/api.env"</u>)
+  .map(_.startsWith(<u>"sk-live"</u>))</div>
+      <div class="req">needs <b>FileSystem</b> (read)<br>returns <b>Classified[Boolean]</b></div>
+      <div class="clr ok">Cleared<small>You see <b style="color:#dce7ed">true</b>. The model sees Classified(***).</small></div>
+    </div>
+    <div class="strip">
+      <div class="cs">run_scala<small>full mode</small></div>
+      <div class="route">key.map(k =&gt; httpGet(url + k))</div>
+      <div class="req">needs <b>Network^</b> inside map<br>map allows <b>{any.rd}</b></div>
+      <div class="clr rej">Rejected<small>A secret cannot reach a full capability. Compile error.</small></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="controllers"><div class="wrap">
+  <div class="sec-head">
+    <div><span class="label">02 · On duty</span><h2>Three controllers. None of them is a system prompt.</h2></div>
+    <p>A prompt-injected or simply mistaken model can ignore instructions. It cannot make an ill-typed program compile, or talk the host out of a deny rule.</p>
+  </div>
+  <div class="ctl">
+    <article>
+      <div class="freq"><span>Compile time</span><b>Compiler</b></div>
+      <h3>No ambient authority</h3>
+      <p>Effectful methods take their capability as a <code>using</code> parameter. A compiler plugin allow-lists the standard library, so the JDK’s file, process and network APIs are simply not reachable from agent code.</p>
+    </article>
+    <article>
+      <div class="freq"><span>Run time</span><b>Host</b></div>
+      <h3>Deny by default</h3>
+      <p>Nothing is pre-authorised in the binary. Paths, commands and hosts are reachable only when your config or a grant says so. A repository’s own config can tighten the rules, never loosen them, and deny lists always win.</p>
+    </article>
+    <article>
+      <div class="freq"><span>Data</span><b>Classified[T]</b></div>
+      <h3>Typed confidentiality</h3>
+      <p>Secrets stay wrapped. The agent can compute on them inside <code>map</code>, which admits only read-only captures, so printing, writing or sending one out is a type error rather than a policy violation.</p>
+    </article>
+  </div>
+</div></section>
+
+<section id="airspace"><div class="wrap">
+  <div class="sec-head">
+    <div><span class="label">03 · Airspace</span><h2>Three modes decide what the agent can even say.</h2></div>
+    <p>Switching mode restarts the REPL with a different set of capabilities and keeps the conversation, so the agent can still explain what it <em>would</em> do. <span class="mono" style="font-size:13px;color:#dce7ed">Shift-Tab</span> cycles.</p>
+  </div>
+  <table class="modes">
+    <thead><tr><th>Mode</th><th>FileSystem</th><th>Memory</th><th>Exec</th><th>Network</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td style="color:var(--green)"><span class="dot"></span>read-only</td><td class="on">^{io.rd}</td><td class="on">^{io.rd}</td><td class="off">not in scope</td><td class="off">not in scope</td><td class="use">Reading, reviewing and auditing a codebase with no way to change it.</td></tr>
+      <tr><td style="color:var(--amber)"><span class="dot"></span>local</td><td class="on">^{io}</td><td class="on">^{io}</td><td class="on">^{io}</td><td class="off">not in scope</td><td class="use">Editing, refactoring, and running the build or test commands you allow.</td></tr>
+      <tr><td style="color:var(--red)"><span class="dot"></span>full</td><td class="on">^{io}</td><td class="on">^{io}</td><td class="on">^{io}</td><td class="on">^{io}</td><td class="use">Looking up documentation, calling allow-listed APIs, provider web search.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="preflight"><div class="wrap">
+  <div class="sec-head">
+    <div><span class="label">04 · Pre-flight</span><h2>Three commands to the runway.</h2></div>
+    <p>Needs JDK 21 or newer. The launcher downloads the latest release and checks the JARs’ SHA-256 digests against the release metadata before installing.</p>
+  </div>
+  <div class="pre">
+    <ol class="steps">
+      <li><b>01</b><span><strong>Install.</strong> The wrapper puts <code>atc</code> in <code>~/.local/bin</code> and lights the tower as it goes.</span></li>
+      <li><b>02</b><span><strong>Connect a model.</strong> An API key, a ChatGPT or Claude Code sign-in, or any OpenAI- or Anthropic-compatible local server.</span></li>
+      <li><b>03</b><span><strong>Open a project.</strong> ATC proposes a starter policy for the directory. You decide which files, commands and hosts it may touch.</span></li>
+    </ol>
+    <div>
+      <div class="term">
+        <div class="term-h"><span>macOS · Linux</span><span>Windows · VS Code →</span></div>
+<pre><s>$</s> curl -fsSL https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc -o atc
+<s>$</s> chmod +x atc
+<s>$</s> ./atc setup
+<i>✓ release verified (SHA-256)
+✓ ATC is installed</i>
+<s>$</s> cd ~/my-project &amp;&amp; atc</pre>
+      </div>
+      <div class="limits"><b>Know the limits</b>Commands you approve run with your OS privileges, outside the sandbox. Timing and termination side channels are out of scope. Capture checking and safe mode are experimental Scala 3 features. <a href="https://github.com/lampepfl/atc#security-model">Security model →</a></div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>ATC · LAMP / EPFL · derived from TACIT · Apache-2.0</span>
+  <span><a href="https://github.com/lampepfl/atc">GitHub</a> · <a href="https://dl.acm.org/doi/10.1145/3786335.3813127">Paper</a> · <a href="https://marketplace.visualstudio.com/items?itemName=noti0na1.atc-vscode">VS Code Marketplace</a></span>
+</div></footer>
+
+<script src="review-nav.js"></script>
+</body>
+</html>

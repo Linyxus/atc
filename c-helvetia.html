@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>C · Helvetia — ATC redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfbf8; --ink:#0b0b0b; --red:#e3241b; --grey:#85857f; --light:#dededa;
+  --sans:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;border-top:8px solid var(--ink)}
+a{color:inherit;text-decoration:none} a:hover{color:var(--red)}
+code,.mono{font-family:var(--mono);font-size:.9em}
+.wrap{max-width:1360px;margin:0 auto;padding:0 40px}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.small{font-size:13px;line-height:1.4}
+
+/* nav */
+.nav{padding:18px 0 0;align-items:start}
+.nav .logo{grid-column:1 / 3;font:800 22px/1 var(--sans);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.nav .logo i{width:14px;height:14px;border-radius:50%;background:var(--red);display:block}
+.nav .a{grid-column:3 / 6} .nav .b{grid-column:6 / 9;display:flex;flex-direction:column} .nav .c{grid-column:9 / 11} .nav .d{grid-column:11 / 13;text-align:right}
+.nav .small{color:var(--ink)} .nav .grey{color:var(--grey)}
+
+/* hero */
+.hero{padding:76px 0 0;position:relative}
+h1{font:800 clamp(64px,13.4vw,196px)/.86 var(--sans);font-stretch:88%;letter-spacing:-.05em;margin:0 0 0 -.04em}
+h1 span{color:var(--red)}
+.beacon{position:absolute;right:40px;top:92px;width:clamp(90px,14vw,200px);aspect-ratio:1;border-radius:50%;background:var(--red)}
+.hero-b{margin-top:64px;padding-top:20px;border-top:2px solid var(--ink);align-items:start}
+.hero-b .k{grid-column:1 / 4;font-weight:700}
+.hero-b .p{grid-column:4 / 10;font-size:25px;line-height:1.32;letter-spacing:-.012em;margin:0;text-wrap:pretty}
+.hero-b .cta{grid-column:10 / 13;display:flex;flex-direction:column}
+.cta a{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--ink);font-weight:700;font-size:18px}
+.cta a:first-child{background:var(--ink);color:var(--bg);padding:16px 18px;border:0;margin-bottom:4px}
+.cta a:first-child:hover{background:var(--red)}
+
+/* sections */
+section{padding:120px 0 0}
+.sec-top{border-top:8px solid var(--ink);padding-top:18px;align-items:start}
+.sec-top .num{grid-column:1 / 4;font:800 120px/.8 var(--sans);font-stretch:88%;letter-spacing:-.05em}
+.sec-top h2{grid-column:4 / 10;font:800 58px/.98 var(--sans);font-stretch:90%;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.sec-top .note{grid-column:10 / 13;color:var(--grey)}
+
+.rows{margin-top:64px}
+.row{border-top:2px solid var(--ink);padding:26px 0 40px;align-items:start}
+.row .i{grid-column:1 / 4;font:400 14px/1.4 var(--mono);color:var(--grey)}
+.row h3{grid-column:4 / 8;font:800 36px/1.02 var(--sans);font-stretch:92%;letter-spacing:-.03em;margin:0}
+.row p{grid-column:8 / 13;margin:0;font-size:18px;line-height:1.45}
+
+/* plate */
+.plate{margin-top:120px;background:var(--ink);color:var(--bg);padding:72px 0 80px}
+.plate .cap{grid-column:1 / 6;font:800 50px/1 var(--sans);font-stretch:90%;letter-spacing:-.035em;margin:0}
+.plate .cap span{color:var(--red)}
+.plate pre{grid-column:7 / 13;margin:0;font:400 16px/1.75 var(--mono);white-space:pre-wrap;color:#e9e9e4}
+.plate pre b{font-weight:400;color:#8d8d86} .plate pre em{font-style:normal;color:#ff5a4e}
+.plate .foot{grid-column:1 / 13;margin-top:56px;padding-top:16px;border-top:1px solid #3a3a37;color:#8d8d86;display:flex;justify-content:space-between}
+
+/* matrix */
+.matrix{margin-top:64px;display:grid;grid-template-columns:3fr repeat(5,minmax(0,1.8fr));border-top:2px solid var(--ink)}
+.matrix>div{padding:18px 0;border-bottom:1px solid var(--ink);display:flex;align-items:center}
+.matrix .h{font:400 14px/1.3 var(--mono);color:var(--grey);border-bottom:2px solid var(--ink)}
+.matrix .m{font:800 40px/1 var(--sans);font-stretch:90%;letter-spacing:-.03em}
+.sq{width:56px;height:56px;border:2px solid var(--ink);display:block}
+.sq.full{background:var(--ink)} .sq.ro{background:linear-gradient(135deg,var(--ink) 50%,transparent 50%)} .sq.none{border-color:var(--light)}
+.sq.red{background:var(--red);border-color:var(--red)}
+.legend{display:flex;gap:36px;margin-top:22px;color:var(--grey)}
+.legend span{display:flex;align-items:center;gap:10px}
+.legend .sq{width:16px;height:16px;border-width:1.5px}
+
+/* install */
+.inst{margin-top:64px;border-top:2px solid var(--ink)}
+.inst>div{grid-column:span 4;padding:22px 0 0}
+.inst h3{font:800 24px/1 var(--sans);letter-spacing:-.02em;margin:0 0 18px}
+.inst pre{margin:0;font:400 14px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.inst .grey{color:var(--grey);margin-top:16px}
+
+footer{margin-top:140px;border-top:8px solid var(--ink);overflow:hidden}
+footer .links{padding:18px 0 0;align-items:start}
+footer .links div{grid-column:span 3;display:flex;flex-direction:column}
+footer .big{font:800 clamp(140px,34vw,520px)/.74 var(--sans);font-stretch:88%;letter-spacing:-.06em;margin:48px 0 -.09em -.05em;white-space:nowrap}
+footer .big span{color:var(--red)}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px} .g{column-gap:12px}
+  .nav .a,.nav .b,.nav .c{display:none} .nav .logo{grid-column:1 / 7} .nav .d{grid-column:7 / 13}
+  .beacon{right:20px;top:40px}
+  .hero-b .k,.hero-b .p,.hero-b .cta,.sec-top .num,.sec-top h2,.sec-top .note,.row .i,.row h3,.row p,.plate .cap,.plate pre,.inst>div{grid-column:1 / 13}
+  .hero-b{row-gap:18px} .hero-b .p{font-size:20px}
+  .sec-top{row-gap:16px} .sec-top .num{font-size:72px} .sec-top h2{font-size:36px}
+  .row{row-gap:10px} .row h3{font-size:28px} .plate .cap{font-size:34px;margin-bottom:28px} .plate pre{font-size:13px}
+  .matrix{grid-template-columns:2.4fr repeat(5,minmax(0,1fr))} .matrix .m{font-size:20px} .sq{width:26px;height:26px} .matrix .h{font-size:9px}
+  section{padding-top:80px} .legend{flex-wrap:wrap;gap:14px}
+  footer .links div{grid-column:span 6;margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="g nav">
+    <a class="logo" href="#"><i></i>ATC</a>
+    <div class="a small">Agent with<br>Tracked Capabilities</div>
+    <div class="b small"><a href="#s1">01 Guarantees</a><a href="#s2">02 Modes</a><a href="#s3">03 Install</a></div>
+    <div class="c small grey">EN FR DE PL<br>中文 日本語</div>
+    <div class="d small"><a href="https://github.com/lampepfl/atc">GitHub ↗</a></div>
+  </nav>
+
+  <header class="hero">
+    <div class="beacon" aria-hidden="true"></div>
+    <h1>Checked<br>before<br>it runs<span>.</span></h1>
+    <div class="g hero-b">
+      <div class="k small">A coding agent for<br>the terminal and VS Code.<br>LAMP, EPFL.</div>
+      <p class="p">ATC’s agent writes Scala 3 instead of shell commands. Writing a file, running a process or calling a host needs a capability, and the compiler rejects any snippet that uses one it was not given.</p>
+      <div class="cta">
+        <a href="#s3">Install <span>→</span></a>
+        <a href="https://dl.acm.org/doi/10.1145/3786335.3813127">Paper, CAIS ’26 <span>↗</span></a>
+        <a href="https://marketplace.visualstudio.com/items?itemName=noti0na1.atc-vscode">VS Code <span>↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <section id="s1">
+    <div class="g sec-top">
+      <div class="num">01</div>
+      <h2>Three guarantees. None is a prompt.</h2>
+      <div class="note small">A model can be talked out of an instruction. It cannot be talked into a program that type-checks.</div>
+    </div>
+    <div class="rows">
+      <div class="g row">
+        <div class="i">A — compile time</div>
+        <h3>No ambient authority</h3>
+        <p>Every effectful method takes its capability as a <code>using</code> parameter. The JDK’s file, process and network APIs are removed from agent code by a compiler plugin. What is not in scope cannot be called.</p>
+      </div>
+      <div class="g row">
+        <div class="i">B — run time</div>
+        <h3>Deny by default</h3>
+        <p>Nothing is pre-authorised. Files, commands and hosts open only through your configuration or a grant you approve. A repository’s own config may tighten the rules and never loosen them.</p>
+      </div>
+      <div class="g row">
+        <div class="i">C — data</div>
+        <h3>Typed confidentiality</h3>
+        <p>Secrets are <code>Classified[T]</code>. The agent can compute on them, but printing, writing or sending one is a type error. The model reads <code>Classified(***)</code>; your terminal shows the value.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="plate">
+  <div class="wrap g">
+    <p class="cap">In read-only mode a write is not denied. It does not <span>compile</span>.</p>
+<pre><b>read-only &gt;</b> add a "review the tests" item to TODO.md
+
+<b>● run_scala</b>
+<b>│</b> append("TODO.md", "- review the tests\n")
+<b>├</b> <em>error</em>
+<b>│</b> Found:    (fs : atc.lib.FileSystem^{io.rd})
+<b>│</b> Required: atc.lib.FileSystem^{any}
+<b>└</b> <em>failed</em> <b>84 ms</b></pre>
+    <div class="foot small"><span>Actual output of the Scala 3 capture checker.</span><span>Nothing was executed.</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="s2">
+    <div class="g sec-top">
+      <div class="num">02</div>
+      <h2>Three modes. Five capabilities.</h2>
+      <div class="note small">A mode decides which capabilities exist in the REPL. Shift-Tab switches; the conversation is kept.</div>
+    </div>
+    <div class="matrix" role="table" aria-label="Capabilities per mode">
+      <div class="h"></div><div class="h">FileSystem</div><div class="h">Memory</div><div class="h">Exec</div><div class="h">Network</div><div class="h">UserIO</div>
+      <div class="m">read-only</div><div><i class="sq ro" title="read-only view"></i></div><div><i class="sq ro"></i></div><div><i class="sq none"></i></div><div><i class="sq none"></i></div><div><i class="sq full"></i></div>
+      <div class="m">local</div><div><i class="sq full"></i></div><div><i class="sq full"></i></div><div><i class="sq full"></i></div><div><i class="sq none"></i></div><div><i class="sq full"></i></div>
+      <div class="m">full</div><div><i class="sq full"></i></div><div><i class="sq full"></i></div><div><i class="sq full"></i></div><div><i class="sq red"></i></div><div><i class="sq full"></i></div>
+    </div>
+    <div class="legend small">
+      <span><i class="sq full"></i>Full capability</span>
+      <span><i class="sq ro"></i>Read-only view</span>
+      <span><i class="sq none"></i>Not in scope</span>
+      <span><i class="sq red"></i>Leaves your machine</span>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="g sec-top">
+      <div class="num">03</div>
+      <h2>Install once. Bring any model.</h2>
+      <div class="note small">JDK 21 or newer. The launcher verifies each release’s SHA-256 digests.</div>
+    </div>
+    <div class="g inst">
+      <div>
+        <h3>macOS, Linux</h3>
+<pre>curl -fsSL https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc -o atc
+chmod +x atc
+./atc setup</pre>
+      </div>
+      <div>
+        <h3>Windows</h3>
+<pre>irm https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc.ps1 -OutFile atc.ps1
+powershell -ExecutionPolicy Bypass -File .\atc.ps1 setup</pre>
+      </div>
+      <div>
+        <h3>VS Code</h3>
+<pre>code --install-extension noti0na1.atc-vscode</pre>
+        <p class="grey small">Anthropic, OpenAI, Gemini, DeepSeek, OpenRouter, Z.ai, a ChatGPT or Claude Code sign-in, or a local server such as Ollama.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="g links small">
+      <div><b>ATC</b>Agent with Tracked Capabilities<br>Apache-2.0</div>
+      <div><a href="https://github.com/lampepfl/atc">GitHub</a><a href="https://dl.acm.org/doi/10.1145/3786335.3813127">Paper</a><a href="https://github.com/lampepfl/atc/releases">Releases</a></div>
+      <div><a href="https://github.com/lampepfl/atc#security-model">Security model</a><a href="https://github.com/lampepfl/tacit">TACIT</a><a href="https://docs.scala-lang.org/scala3/reference/experimental/cc.html">Capture checking</a></div>
+      <div>LAMP<br>EPFL, Lausanne</div>
+    </div>
+    <div class="big">ATC<span>.</span></div>
+  </div>
+</footer>
+
+<script src="review-nav.js"></script>
+</body>
+</html>
